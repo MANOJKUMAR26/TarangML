@@ -670,13 +670,23 @@ async function toolchainsView() {
 async function settingsView() {
   const st = await api("/settings");
   const rep = state.doctor || await api("/doctor");
+  const ai = await api("/ai/status");
+  const jev = ai.jev;
+  const jevText = jev.stand_in ? `Testing mode: ${jev.stand_in} (${jev.model}) stands in for Jev${jev.configured ? "" : ", but its key is missing"}. Its confidence is not calibrated.`
+    : jev.configured ? `Jev ${jev.model} is on${jev.circuit === "open" ? " but paused after repeated failures" : ""}.`
+    : `Jev is off${jev.enabled ? ` (needs ${[!jev.base_url && "a base URL", !jev.pinned && "a pinned version", !jev.key_present && "TYPESAFE_API_KEY"].filter(Boolean).join(", ")})` : ""}.`;
   const choose = async (provider) => { await api("/settings", { method: "PUT", json: { provider } }); toast("Saved"); render(); };
   const opt = (id, title, text) => h("button", { class: "choice" + (st.assistant.provider === id ? " on" : ""), onclick: () => choose(id) }, h("strong", {}, title), h("span", {}, text));
   return h("div", {},
     h("h1", {}, "Who answers when the rules are unsure"),
-    h("p", { class: "lede" }, "Rules decide first. Only when they are unsure does the platform ask an assistant, and you always have the final say. Jev plugs in here later."),
+    h("p", { class: "lede" }, "Rules decide first. Only when they are unsure does the platform ask Jev, then the assistant below, and you always have the final say."),
+    h("p", { class: "muted" }, jevText),
     h("div", { class: "panel" }, h("div", { class: "choice-grid" },
       opt("off", "Ask me", "No AI. Unsure points are shown to you as questions."),
+      opt("anthropic_api", "Claude API", ai.llm.provider === "anthropic_api" && !ai.llm.key_present
+        ? "ANTHROPIC_API_KEY is not set (environment or ~/.tinyml/secrets.toml)." : "Calls Claude directly with your API key. Keys are never saved in settings."),
+      opt("gemini_api", "Gemini API", ai.llm.provider === "gemini_api" && !ai.llm.key_present
+        ? "GEMINI_API_KEY is not set (environment or ~/.tinyml/secrets.toml)." : "Calls Google Gemini with your API key. Keys are never saved in settings."),
       opt("claude_code", "Claude Code", rep.assistant.claude_code_found ? `Found: ${rep.assistant.claude_version}. Runs headless with your login.` : "Not found on PATH. Install Claude Code to use it."),
       opt("claude_chat", "Claude chat", "Shows a ready prompt to paste into Claude chat, then you paste the answer back."))),
     h("p", { class: "muted" }, `Confidence cut-offs: ${Object.entries(st.assistant.cutoffs).map(([k, v]) => `${k} ${v}`).join(", ")}.`));

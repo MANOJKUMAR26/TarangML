@@ -137,7 +137,9 @@ def _prepare_dataset(store, project_id, spec, recipe, stored, sample_rate_hz, as
             guess = guess_normal_label(labels, recipe.normal_label_hints)
             answer = decider.decide(Question("normal_label", label_cols[0].lower(),
                                              "Which label means the machine is working normally?", labels,
-                                             {"labels": labels[:20]}, spec.description), guess)
+                                             {"labels": labels[:20]}, spec.description,
+                                             fingerprint="labels:" + ",".join(lab.lower() for lab in labels[:20])),
+                                    guess)
             normal_label = answer.choice
             if answer.needs_user:
                 questions.append({"field": "normal_label", "decision_id": answer.decision_id,

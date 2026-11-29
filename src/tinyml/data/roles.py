@@ -44,6 +44,23 @@ def guess_role(col: ColumnSummary) -> tuple[str, float]:
     return "sensor_axis", 0.75
 
 
+def _unique_bucket(unique: int) -> str:
+    if unique <= 1:
+        return "u1"
+    if unique <= 12:
+        return "u2-12"
+    if unique <= 50:
+        return "u13-50"
+    return "u50+"
+
+
+def role_fingerprint(col: ColumnSummary) -> str:
+    """The facts a learned column-role rule matches on: the same name alone is not enough
+    (a 'state' column can be a label in one file and a sensor reading in another)."""
+    increasing = "inc" if col.always_increasing else "noinc"
+    return f"{col.name.strip().lower()}|{col.dtype}|{_unique_bucket(col.unique)}|{increasing}"
+
+
 def assign_roles(summary: CsvSummary, decider: Decider) -> dict[str, Answer]:
     answers: dict[str, Answer] = {}
     for col in summary.columns:
@@ -57,6 +74,7 @@ def assign_roles(summary: CsvSummary, decider: Decider) -> dict[str, Answer]:
                 options=ROLES,
                 summary=facts,
                 use_case=summary.use_case,
+                fingerprint=role_fingerprint(col),
             ),
             (role, conf),
         )

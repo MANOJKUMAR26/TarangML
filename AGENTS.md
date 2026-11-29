@@ -9,7 +9,7 @@ tinyml turns a plain-English goal and a sensor CSV into a C library that is prov
 3. The contracts in `docs/contracts/` change only through a pull request the lead approves. Update the contract, `src/tinyml/contracts.py`, and both the Python and C sides in the same PR.
 4. Python features and C features are written from `docs/contracts/features.md`. If you touch one side, run `make parity`.
 5. Raw sensor data never goes to an assistant and never into the decision log. Only column summaries.
-6. Everything runs locally. No new network calls in the engine. Secrets and signing keys never enter the repo.
+6. Everything runs locally. The only network calls are the opt-in AI providers in `src/tinyml/decide/providers/` (Jev, the Claude API), and they never carry raw rows. Secrets and signing keys never enter the repo or `settings.json`.
 7. The product must keep working with the assistant set to `off`.
 
 ## Who owns what

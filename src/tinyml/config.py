@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import tomllib
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -46,18 +47,76 @@ def keys_dir() -> Path:
     return path
 
 
+def secrets_path() -> Path:
+    return Path(os.environ.get("TINYML_SECRETS", Path.home() / ".tinyml" / "secrets.toml"))
+
+
+def secret(name: str) -> str | None:
+    """An API key from the environment, else from ~/.tinyml/secrets.toml. Never stored in settings.json."""
+    value = os.environ.get(name)
+    if value:
+        return value
+    path = secrets_path()
+    if not path.is_file():
+        return None
+    try:
+        data = tomllib.loads(path.read_text())
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    value = data.get(name)
+    return str(value) if value else None
+
+
+LLM_PROVIDERS = ("off", "anthropic_api", "gemini_api", "claude_code", "claude_chat")
+JEV_STAND_INS = ("", "gemini")
+DEFAULT_ANTHROPIC_MODELS = {
+    "choose": "claude-haiku-5-5",
+    "follow_up": "claude-haiku-5-5",
+    "explain": "claude-haiku-5-5",
+    "qa": "claude-sonnet-5-5",
+}
+DEFAULT_GEMINI_MODELS = {
+    "choose": "gemini-3.1-flash-lite",
+    "follow_up": "gemini-3.1-flash-lite",
+    "explain": "gemini-3.1-flash-lite",
+    "qa": "gemini-3.1-flash-lite",
+}
+FLOATING_VERSIONS = {"", "latest", "stable", "default", "current"}
+
+
+def is_pinned(version: str | None) -> bool:
+    """A model or Jev version that cannot change under us without a settings change."""
+    v = (version or "").strip().lower()
+    return v not in FLOATING_VERSIONS and not v.endswith("-latest")
+
+
 @dataclass
 class AssistantSettings:
     """Who answers a judgement call that the rules are unsure about.
 
-    provider: "off" (ask the user), "claude_code" (headless `claude -p`),
-    or "claude_chat" (show a prompt to paste into Claude chat).
+    Jev (TypeSafe) picks from fixed options when jev_enabled. provider is the LLM that writes text:
+    "off", "anthropic_api" (Claude API), "gemini_api" (Google Gemini API), "claude_code" (headless `claude -p`),
+    or "claude_chat" (show a prompt to paste into Claude chat). Keys come from secret(), never from here.
     """
 
     provider: str = "off"
+    jev_enabled: bool = False
+    jev_base_url: str = ""
+    jev_model: str = ""  # a pinned version such as "jev-1.14", never "latest"
+    jev_timeout_s: float = 5.0
+    anthropic_models: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_ANTHROPIC_MODELS))
+    gemini_models: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_GEMINI_MODELS))
+    # For testing before Jev is available: "gemini" puts Gemini in Jev's slot. Its confidence is
+    # self-reported, not calibrated, and decisions are logged as "gemini", never as "jev".
+    jev_stand_in: str = ""
+    # Without Jev, may the LLM pick an option (at a higher bar), or only write the follow-up question?
+    llm_as_chooser: bool = True
     claude_command: str = "claude"
     claude_model: str | None = None
     timeout_s: int = 120
+    choice_timeout_s: int = 45
+    # An LLM's self-reported confidence is not calibrated, so it must clear a higher bar than Jev's.
+    llm_choice_margin: float = 0.1
     cutoffs: dict[str, float] = field(
         default_factory=lambda: {
             "recipe": 0.6,
@@ -92,7 +151,10 @@ class Settings:
 @lru_cache(maxsize=1)
 def _cached_settings(mtime: float) -> Settings:
     raw = json.loads(Settings.path().read_text())
-    assistant = AssistantSettings(**{**asdict(AssistantSettings()), **raw.get("assistant", {})})
+    raw_assistant = {k: v for k, v in raw.get("assistant", {}).items() if k in AssistantSettings.__dataclass_fields__}
+    raw_assistant["anthropic_models"] = {**DEFAULT_ANTHROPIC_MODELS, **raw_assistant.get("anthropic_models", {})}
+    raw_assistant["gemini_models"] = {**DEFAULT_GEMINI_MODELS, **raw_assistant.get("gemini_models", {})}
+    assistant = AssistantSettings(**{**asdict(AssistantSettings()), **raw_assistant})
     rest = {k: v for k, v in raw.items() if k != "assistant" and k in Settings.__dataclass_fields__}
     return Settings(assistant=assistant, **rest)
 

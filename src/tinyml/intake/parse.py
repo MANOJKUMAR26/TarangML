@@ -7,6 +7,7 @@ which may ask the assistant for one plain follow-up question, and finally the us
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from tinyml.contracts import ProblemSpec
@@ -93,17 +94,28 @@ class IntakeResult:
     questions: list[dict] = field(default_factory=list)
 
 
+def _decide_all(decider: Decider, items: dict[str, tuple[Question, tuple[str, float] | None]]) -> dict[str, Answer]:
+    """Decisions that do not depend on each other run together, so an unsure assistant call
+    costs one round trip for the whole paragraph instead of one per field."""
+    if len(items) == 1:
+        (name, (question, guess)), = items.items()
+        return {name: decider.decide(question, guess)}
+    with ThreadPoolExecutor(max_workers=len(items)) as pool:
+        futures = {name: pool.submit(decider.decide, question, guess) for name, (question, guess) in items.items()}
+        return {name: future.result() for name, future in futures.items()}
+
+
 def parse_use_case(text: str, decider: Decider, vendor: str | None = None) -> IntakeResult:
     lowered = text.lower()
     recipes = load_recipes()
     answers: dict[str, Answer] = {}
 
     rid, conf = guess_recipe(lowered, recipes)
-    answers["recipe"] = decider.decide(
+    answers |= _decide_all(decider, {"recipe": (
         Question("recipe", "use_case", "Which of these is closest to what you are building?", list(recipes),
                  {"keyword_hits": rid, "text_length": len(text)}, text),
         (rid, conf) if rid else None,
-    )
+    )})
     recipe = recipes[answers["recipe"].choice]
 
     anomaly_hits, classify_hits = _hits(lowered, ANOMALY_WORDS), _hits(lowered, CLASSIFY_WORDS)
@@ -113,35 +125,34 @@ def parse_use_case(text: str, decider: Decider, vendor: str | None = None) -> In
         task_guess = ("classification", 0.9)
     else:
         task_guess = (recipe.default_task, 0.75)
-    answers["task"] = decider.decide(
-        Question("task", recipe.id, "Should the device flag anything unusual, or name which event happened?",
-                 ["anomaly", "classification"], {"recipe": recipe.id, "anomaly_words": anomaly_hits,
-                                                 "classify_words": classify_hits}, text),
-        task_guess,
-    )
-
     conn, conn_conf = _best(lowered, CONNECTIVITY_WORDS)
-    answers["connectivity"] = decider.decide(
-        Question("connectivity", recipe.id, "How will the device send its alerts: Wi-Fi, Bluetooth, cellular, or not at all?",
-                 ["wifi", "ble", "cellular", "none", "any"], {"mentioned": conn}, text),
-        (conn, conn_conf) if conn else ("any", 0.5),
-    )
-
     power, power_conf = _best(lowered, POWER_WORDS)
-    answers["power"] = decider.decide(
-        Question("power", recipe.id, "Will it run on a battery or be plugged in?", ["battery", "plugged"],
-                 {"mentioned": power}, text),
-        (power, power_conf) if power else ("battery", 0.5),
-    )
+    answers |= _decide_all(decider, {
+        "task": (
+            Question("task", recipe.id, _question_text("task"), _options("task", recipes),
+                     {"recipe": recipe.id, "anomaly_words": anomaly_hits, "classify_words": classify_hits}, text),
+            task_guess,
+        ),
+        "connectivity": (
+            Question("connectivity", recipe.id, _question_text("connectivity"), _options("connectivity", recipes),
+                     {"mentioned": conn}, text),
+            (conn, conn_conf) if conn else ("any", 0.5),
+        ),
+        "power": (
+            Question("power", recipe.id, _question_text("power"), _options("power", recipes),
+                     {"mentioned": power}, text),
+            (power, power_conf) if power else ("battery", 0.5),
+        ),
+    })
 
     prio, prio_conf = _best(lowered, PRIORITY_WORDS)
     if not prio:
         prio, prio_conf = ("battery", 0.65) if answers["power"].choice == "battery" else ("cost", 0.6)
-    answers["priority"] = decider.decide(
-        Question("priority", recipe.id, "What matters most: battery life, low cost, or speed?",
-                 ["battery", "cost", "speed"], {"mentioned": prio, "power": answers["power"].choice}, text),
+    answers |= _decide_all(decider, {"priority": (
+        Question("priority", recipe.id, _question_text("priority"), _options("priority", recipes),
+                 {"mentioned": prio, "power": answers["power"].choice}, text),
         (prio, prio_conf),
-    )
+    )})
 
     detected_vendor, _ = _best(lowered, VENDOR_WORDS)
     spec = ProblemSpec(
@@ -169,7 +180,9 @@ def parse_use_case(text: str, decider: Decider, vendor: str | None = None) -> In
         for name, ans in answers.items()
         if ans.needs_user
     ]
-    return IntakeResult(spec=spec, answers=answers, questions=questions[:1] if questions else [])
+    # One follow-up question at most (PRD step 1): ask about the field we are least sure of.
+    questions.sort(key=lambda item: item["confidence"])
+    return IntakeResult(spec=spec, answers=answers, questions=questions[:1])
 
 
 def _question_text(name: str) -> str:

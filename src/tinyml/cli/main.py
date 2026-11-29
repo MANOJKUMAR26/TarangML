@@ -362,21 +362,39 @@ def decisions(project: str | None = None, limit: int = 30):
 
 
 @app.command()
-def settings(assistant: str | None = typer.Option(None, help="off, claude_code or claude_chat"),
-             claude_model: str | None = typer.Option(None)):
+def settings(assistant: str | None = typer.Option(None, help="off, anthropic_api, gemini_api, claude_code or claude_chat"),
+             claude_model: str | None = typer.Option(None),
+             jev_stand_in: str | None = typer.Option(None, help="'gemini' puts Gemini in Jev's slot for testing; 'none' to clear")):
     """Show or change settings (for example which assistant handles unsure decisions)."""
     current = load_settings()
-    if assistant or claude_model:
+    if assistant or claude_model or jev_stand_in:
         a = asdict(current.assistant)
         if assistant:
-            if assistant not in ("off", "claude_code", "claude_chat"):
-                raise typer.BadParameter("off, claude_code or claude_chat")
+            from tinyml.config import LLM_PROVIDERS
+
+            if assistant not in LLM_PROVIDERS:
+                raise typer.BadParameter(", ".join(LLM_PROVIDERS))
             a["provider"] = assistant
         if claude_model:
             a["claude_model"] = claude_model
+        if jev_stand_in:
+            value = "" if jev_stand_in == "none" else jev_stand_in
+            from tinyml.config import JEV_STAND_INS
+
+            if value not in JEV_STAND_INS:
+                raise typer.BadParameter("gemini or none")
+            a["jev_stand_in"] = value
         current = Settings(**{**asdict(current), "assistant": AssistantSettings(**a)})
         current.save()
     console.print_json(json.dumps(asdict(current)))
+
+
+@app.command("ai-status")
+def ai_status_cmd():
+    """Is the AI on: Jev and the LLM, configured or not, versions, key present (never the key)."""
+    from tinyml.decide.providers import ai_status_report
+
+    console.print_json(json.dumps(ai_status_report(load_settings().assistant)))
 
 
 if __name__ == "__main__":

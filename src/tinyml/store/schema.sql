@@ -74,6 +74,9 @@ CREATE TABLE IF NOT EXISTS decisions (
     confidence      REAL,
     source          TEXT NOT NULL,   -- rules | learned_rule | jev | claude_code | claude_chat | user | default
     provider_version TEXT,
+    latency_ms      INTEGER,         -- time the assistant took, when one was asked
+    fingerprint     TEXT,            -- what learned rules match on (data decisions only)
+    use_case        TEXT,            -- the user's sentence that was sent with the question
     follow_up       TEXT,
     final_choice    TEXT,
     final_source    TEXT,

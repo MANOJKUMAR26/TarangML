@@ -19,6 +19,7 @@ from tinyml.data.ingest import SOURCE_COLUMN
 from tinyml.decide import Decider, Question
 from tinyml.recipes import Recipe
 
+SEVERITY_ORDER = ["fix", "warn", "block"]
 DEFAULT_SEVERITY = {
     "no_sensor_columns": "block",
     "no_time_or_rate": "block",
@@ -81,7 +82,8 @@ class _Issues:
                          ["fix", "warn", "block"], {"code": code, **detail}),
                 (default, 0.9),
             )
-            severity = answer.choice
+            # An assistant may make a problem more serious, never less: a block set by code stays a block.
+            severity = max(default, answer.choice, key=SEVERITY_ORDER.index)
         self.items.append(DataIssue(code=code, severity=severity, message=message,  # type: ignore[arg-type]
                                     columns=columns or [], detail=detail))
 

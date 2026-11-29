@@ -60,6 +60,16 @@ class Store:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._conn.executescript(SCHEMA.read_text())
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Add columns introduced after a workspace was created. Plain ALTERs so they port to Postgres."""
+        added = {"decisions": {"latency_ms": "INTEGER", "fingerprint": "TEXT", "use_case": "TEXT"}}
+        for table, columns in added.items():
+            have = {r["name"] for r in self._conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            for name, sql_type in columns.items():
+                if name not in have:
+                    self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}")
 
     def close(self) -> None:
         self._conn.close()

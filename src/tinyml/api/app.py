@@ -18,10 +18,18 @@ from pydantic import BaseModel
 
 from tinyml import __version__
 from tinyml.catalog import get_catalog
-from tinyml.config import AssistantSettings, Settings, load_settings, ui_dir
+from tinyml.config import (
+    JEV_STAND_INS,
+    LLM_PROVIDERS,
+    AssistantSettings,
+    Settings,
+    is_pinned,
+    load_settings,
+    ui_dir,
+)
 from tinyml.datasets import synthetic
 from tinyml.decide import Decider
-from tinyml.decide.providers import ClaudeCodeProvider, ProviderUnavailable
+from tinyml.decide.providers import ClaudeCodeProvider, ProviderUnavailable, ai_status_report
 from tinyml.pipeline import stages
 from tinyml.pipeline.jobs import JobRunner
 from tinyml.recipes import load_recipes
@@ -74,9 +82,19 @@ def get_doctor() -> dict[str, Any]:
 
 
 class SettingsBody(BaseModel):
+    """API keys are not accepted here: they come from env vars or ~/.tinyml/secrets.toml only."""
+
     provider: str | None = None
     claude_command: str | None = None
     claude_model: str | None = None
+    jev_enabled: bool | None = None
+    jev_base_url: str | None = None
+    jev_model: str | None = None
+    jev_timeout_s: float | None = None
+    anthropic_models: dict[str, str] | None = None
+    gemini_models: dict[str, str] | None = None
+    jev_stand_in: str | None = None
+    llm_as_chooser: bool | None = None
 
 
 @app.get("/api/settings")
@@ -89,9 +107,40 @@ def put_settings(body: SettingsBody) -> dict[str, Any]:
     settings = load_settings()
     assistant = asdict(settings.assistant)
     if body.provider is not None:
-        if body.provider not in ("off", "claude_code", "claude_chat"):
-            raise HTTPException(400, "provider must be off, claude_code or claude_chat")
+        if body.provider not in LLM_PROVIDERS:
+            raise HTTPException(400, f"provider must be one of {', '.join(LLM_PROVIDERS)}")
         assistant["provider"] = body.provider
+    if body.jev_model is not None:
+        if body.jev_model and not is_pinned(body.jev_model):
+            raise HTTPException(400, "jev_model must be a pinned version such as 'jev-1.14', not an alias like 'latest'")
+        assistant["jev_model"] = body.jev_model
+    if body.jev_base_url is not None:
+        if body.jev_base_url and not body.jev_base_url.startswith("https://"):
+            raise HTTPException(400, "jev_base_url must start with https://")
+        assistant["jev_base_url"] = body.jev_base_url
+    if body.jev_enabled is not None:
+        assistant["jev_enabled"] = body.jev_enabled
+    if body.jev_timeout_s is not None:
+        if not 0.5 <= body.jev_timeout_s <= 60:
+            raise HTTPException(400, "jev_timeout_s must be between 0.5 and 60")
+        assistant["jev_timeout_s"] = body.jev_timeout_s
+    for field_name in ("anthropic_models", "gemini_models"):
+        models = getattr(body, field_name)
+        if models is None:
+            continue
+        unknown = set(models) - set(assistant[field_name])
+        if unknown:
+            raise HTTPException(400, f"unknown model tasks: {', '.join(sorted(unknown))}")
+        floating = [m for m in models.values() if not is_pinned(m)]
+        if floating:
+            raise HTTPException(400, f"model ids must be pinned, not aliases: {', '.join(floating)}")
+        assistant[field_name] = {**assistant[field_name], **models}
+    if body.jev_stand_in is not None:
+        if body.jev_stand_in not in JEV_STAND_INS:
+            raise HTTPException(400, "jev_stand_in must be '' or 'gemini'")
+        assistant["jev_stand_in"] = body.jev_stand_in
+    if body.llm_as_chooser is not None:
+        assistant["llm_as_chooser"] = body.llm_as_chooser
     if body.claude_command:
         assistant["claude_command"] = body.claude_command
     if body.claude_model is not None:
@@ -99,6 +148,12 @@ def put_settings(body: SettingsBody) -> dict[str, Any]:
     new = Settings(**{**asdict(settings), "assistant": AssistantSettings(**assistant)})
     new.save()
     return asdict(new)
+
+
+@app.get("/api/ai/status")
+def ai_status() -> dict[str, Any]:
+    """Is the AI on? Never returns a key, only whether one is present."""
+    return ai_status_report(load_settings().assistant)
 
 
 # ---------------------------------------------------------------------------------------- catalog API
