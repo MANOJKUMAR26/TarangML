@@ -20,10 +20,7 @@ export function ConnectionBanner() {
 
   if (!health.isError) return null;
   return (
-    <div
-      role="alert"
-      className="flex flex-none items-center gap-2 border-b border-line bg-warn-wash px-4 py-2 text-[13px] text-ink sm:px-6"
-    >
+    <div role="alert" className="flex flex-none items-center gap-2 border-b border-line bg-warn-wash px-4 py-2 text-body text-ink sm:px-6">
       <WifiSlash size={16} className="flex-none text-warn" aria-hidden />
       <span className="min-w-0 grow">
         Cannot reach the tinyml server. Values on screen may be out of date

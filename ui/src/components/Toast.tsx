@@ -51,7 +51,7 @@ export function Toaster() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 24, transition: { duration: 0.16, ease: EASE_OUT } }}
             transition={SPRING}
-            className="pointer-events-auto flex max-w-md items-start gap-2 rounded-[8px] border border-line bg-surface px-3 py-2 text-[13px] shadow-float"
+            className="pointer-events-auto flex max-w-md items-start gap-2 rounded-box border border-line bg-surface px-3 py-2 text-body shadow-float"
           >
             {t.kind === "error" ? (
               <WarningOctagon size={18} weight="fill" className="mt-px flex-none text-block" />

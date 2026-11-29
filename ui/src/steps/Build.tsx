@@ -94,12 +94,12 @@ export function Build() {
       <GateNotice stage="model" verb="the build" />
 
       <div className="panel mb-6 flex flex-wrap items-center gap-4 px-4 py-3">
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-[8px] bg-surface-2">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-box bg-surface-2">
           <Cpu size={20} />
         </span>
         <div className="min-w-0 grow">
           <div className="font-semibold">{ws.chipName(chipId)}</div>
-          <div className="text-[13px] text-ink-3">
+          <div className="text-body text-ink-3">
             {chip ? `${ws.vendorName(chip.vendor)} · ${chip.core_description} · ${num(chip.clock_mhz)} MHz` : ""}
           </div>
         </div>
@@ -168,11 +168,11 @@ function BuildResult({ b }: { b: BuildRow }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={18} className="text-ink-2" />
-                <h2 id="proof-title" className="text-[14px] font-semibold">
+                <h2 id="proof-title" className="text-body font-semibold">
                   Test windows
                 </h2>
               </div>
-              <p className="mt-1 text-[13px] text-ink-2">One square per test window. Green means the chip and Python agree.</p>
+              <p className="mt-1 text-body text-ink-2">One square per test window. Green means the chip and Python agree.</p>
               <div
                 className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(26px,1fr))] gap-1"
                 role="img"
@@ -186,7 +186,7 @@ function BuildResult({ b }: { b: BuildRow }) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ ...SPRING, delay: 0.15 + i * Math.min(0.02, 0.6 / Math.max(golden, 1)) }}
                     className={cx(
-                      "grid aspect-square place-items-center rounded-[4px] font-mono text-[11px]",
+                      "grid aspect-square place-items-center rounded-ctl font-mono text-caption",
                       failed.has(i) ? "bg-block text-surface" : "bg-ok-wash text-ok",
                     )}
                   >
@@ -194,7 +194,7 @@ function BuildResult({ b }: { b: BuildRow }) {
                   </motion.span>
                 ))}
               </div>
-              <p className="mt-3 text-[13px] text-ink-3">
+              <p className="mt-3 text-body text-ink-3">
                 Emulator: {m.emulator || "–"}. The largest feature difference used {(100 * (parity.worst_tolerance_used ?? 0)).toFixed(2)}%
                 of its allowed tolerance{parity.worst_feature ? ` (${parity.worst_feature})` : ""}.
                 {parity.borderline ? ` ${parity.borderline} window(s) were borderline and are reported, not failed.` : ""}
@@ -224,10 +224,10 @@ function Performance({ b }: { b: BuildRow }) {
   return (
     <section className="panel overflow-hidden" aria-labelledby="perf-title">
       <div className="flex flex-wrap items-baseline gap-x-3 border-b border-line px-4 py-3">
-        <h2 id="perf-title" className="text-[14px] font-semibold">
+        <h2 id="perf-title" className="text-body font-semibold">
           On-device performance
         </h2>
-        <span className="text-[13px] text-ink-3">{ws.chipName(b.chip_id)}</span>
+        <span className="text-body text-ink-3">{ws.chipName(b.chip_id)}</span>
       </div>
       <div className="grid grid-cols-1 gap-x-8 gap-y-5 px-4 py-4 sm:grid-cols-3">
         <BudgetBar
@@ -249,7 +249,7 @@ function Performance({ b }: { b: BuildRow }) {
           share={of(m.flash_bytes?.value, chip?.flash_kb)}
         />
       </div>
-      <dl className="grid grid-cols-2 border-t border-line text-[13px] sm:grid-cols-4">
+      <dl className="grid grid-cols-2 border-t border-line text-body sm:grid-cols-4">
         {(
           [
             ["Energy per answer", <Reading n={m.energy_uj} render={(v) => `${num(v, 2)} µJ`} />],
@@ -259,7 +259,7 @@ function Performance({ b }: { b: BuildRow }) {
           ] as [string, React.ReactNode][]
         ).map(([k, v]) => (
           <div key={k} className="border-line px-4 py-3 [&:not(:last-child)]:border-r">
-            <dt className="text-[12px] font-medium text-ink-3">{k}</dt>
+            <dt className="text-caption font-medium text-ink-3">{k}</dt>
             <dd className="mt-0.5">{v}</dd>
           </div>
         ))}
@@ -310,10 +310,10 @@ function Downloads({ b }: { b: BuildRow }) {
         <FileText size={16} className="mt-0.5 flex-none text-ink-2" />
       )}
       <div className="min-w-0 grow">
-        <div className="truncate font-mono text-[13px] font-medium">
+        <div className="truncate font-mono text-body font-medium">
           {f.path.split("/").pop()} <span className="font-sans font-normal text-ink-3">· {bytes(f.bytes)}</span>
         </div>
-        {f.note ? <p className="text-[13px] text-ink-2">{f.note}</p> : null}
+        {f.note ? <p className="text-body text-ink-2">{f.note}</p> : null}
       </div>
       <button type="button" className="icon-btn icon-btn-sm" aria-label={`View ${f.path}`} onClick={() => setViewing(f.path)}>
         <Eye size={15} />
@@ -339,41 +339,41 @@ function Downloads({ b }: { b: BuildRow }) {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="panel flex min-w-0 flex-col gap-4 border-ink/70 p-5">
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 flex-none place-items-center rounded-[8px] bg-ink text-on-ink">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-box bg-ink text-on-ink">
                 <FileCode size={20} />
               </span>
               <div>
-                <h3 className="text-[16px] font-semibold">Essentials</h3>
-                <p className="text-[13px] text-ink-2">The header and the C file. Add both to your firmware project.</p>
+                <h3 className="text-h3 font-semibold">Essentials</h3>
+                <p className="text-body text-ink-2">The header and the C file. Add both to your firmware project.</p>
               </div>
             </div>
-            <ul className="divide-y divide-line rounded-[8px] border border-line">{essentials.map(row)}</ul>
+            <ul className="divide-y divide-line rounded-box border border-line">{essentials.map(row)}</ul>
             <div>
-              <div className="mb-2 text-[13px] text-ink-3">Call it like this</div>
+              <div className="mb-2 text-body text-ink-3">Call it like this</div>
               <pre className="code-block">{usageSnippet(ws.data.project.spec?.task, ws.data.training?.sample_rate_hz)}</pre>
             </div>
-            <p className="text-[13px] text-ink-3">
-              Compile with <code className="rounded bg-surface-2 px-1">-O2 -ffp-contract=off</code> so results match the tested build. No
-              heap, no maths library.
+            <p className="text-body text-ink-3">
+              Compile with <code className="rounded-ctl bg-surface-2 px-1">-O2 -ffp-contract=off</code> so results match the tested build.
+              No heap, no maths library.
             </p>
           </div>
 
           <div className="panel flex min-w-0 flex-col gap-4 p-5">
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 flex-none place-items-center rounded-[8px] bg-surface-2">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-box bg-surface-2">
                 <Package size={20} />
               </span>
               <div>
-                <h3 className="text-[16px] font-semibold">Full package</h3>
-                <p className="text-[13px] text-ink-2">
+                <h3 className="text-h3 font-semibold">Full package</h3>
+                <p className="text-body text-ink-2">
                   {list.length} files, {bytes(total)}, signed. Includes the proof you can re-run.
                 </p>
               </div>
             </div>
-            <div className="max-h-[340px] overflow-auto rounded-[8px] border border-line">
+            <div className="max-h-[340px] overflow-auto rounded-box border border-line">
               {[...folders.entries()].map(([dir, group]) => (
                 <div key={dir}>
-                  <div className="sticky top-0 flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-2 font-mono text-[12px] text-ink-2">
+                  <div className="sticky top-0 flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-2 font-mono text-caption text-ink-2">
                     <Folder size={13} /> {dir}
                   </div>
                   <ul className="divide-y divide-line">{group.map(row)}</ul>
@@ -383,9 +383,9 @@ function Downloads({ b }: { b: BuildRow }) {
             <a className="btn self-start" href={`/api/builds/${b.id}/download`}>
               <DownloadSimple size={16} weight="bold" /> Download the full package (.zip)
             </a>
-            <p className="text-[13px] text-ink-3">
-              Check it any time with <code className="rounded bg-surface-2 px-1">tinyml verify &lt;zip&gt;</code>: it confirms the signature
-              and every file's SHA-256.
+            <p className="text-body text-ink-3">
+              Check it any time with <code className="rounded-ctl bg-surface-2 px-1">tinyml verify &lt;zip&gt;</code>: it confirms the
+              signature and every file's SHA-256.
             </p>
           </div>
         </div>
@@ -403,7 +403,7 @@ function FileViewer({ buildId, path, onClose }: { buildId: string; path: string 
   });
   const text = typeof file.data === "string" ? file.data : JSON.stringify(file.data, null, 2);
   return (
-    <Modal open={!!path} onOpenChange={(o) => !o && onClose()} title={<span className="font-mono text-[14px]">{path}</span>} wide>
+    <Modal open={!!path} onOpenChange={(o) => !o && onClose()} title={<span className="font-mono text-body">{path}</span>} wide>
       <div className="mb-3 flex gap-2">
         <Button
           size="sm"

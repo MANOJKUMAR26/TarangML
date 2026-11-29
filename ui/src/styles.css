@@ -1,148 +1,138 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Inter Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
-}
-
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* Neutral foundation; one accent (primary/signal); ok/warn/block only for real status. */
-  --paper: #f6f7f9;
+  --paper: #f7f7f5;
   --pane: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f3f4f6;
-  --surface-3: #e8eaee;
-  --line: #e3e5ea;
-  --line-strong: #8b909a;
-  --ink: #16181d;
-  --ink-2: #3f4550;
-  --ink-3: #5f6570;
+  --surface-2: #efefeb;
+  --surface-3: #e3e3dd;
+  --line: #e3e3dd;
+  --line-strong: #8c8c84;
+  --ink: #191917;
+  --ink-2: #45453f;
+  --ink-3: #696962;
   --on-ink: #ffffff;
-  --primary: #2f5bd8;
-  --primary-hover: #254cc0;
+  --primary: #0c6478;
+  --primary-hover: #0a5263;
   --on-primary: #ffffff;
-  --signal: #2f5bd8;
-  --signal-text: #2147b8;
-  --signal-wash: #eef2fd;
+  --signal: #0c6478;
+  --signal-text: #0c6478;
+  --signal-wash: #e5f0f3;
   --band: #ffffff;
   --band-2: #ffffff;
-  --band-ink: #16181d;
-  --band-ink-2: #5f6570;
+  --band-ink: #191917;
+  --band-ink-2: #696962;
   --chart-bg: #ffffff;
-  --chart-ink: #3f4550;
-  --trace-idle: #cfd2d9;
-  --ok: #157347;
-  --ok-wash: #e6f4ec;
-  --warn: #ad4209;
-  --warn-wash: #fcf0e7;
-  --block: #b42318;
-  --block-wash: #fcecea;
-  --series-1: #3a72f0;
-  --series-2: #12a37a;
-  --series-3: #e0552f;
-  --series-4: #8a5cd6;
-  --overlay: rgb(17 19 36 / 0.42);
-  --shadow-card: none;
-  --shadow-float: 0 1px 2px rgb(17 19 36 / 0.06), 0 8px 24px -8px rgb(17 19 36 / 0.16);
-  --glow: 0 0 0 1px color-mix(in srgb, var(--signal) 70%, transparent), 0 0 20px -4px color-mix(in srgb, var(--signal) 45%, transparent);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --chart-ink: #45453f;
+  --trace-idle: #d4d4cd;
+  --ok: #4a7a12;
+  --ok-wash: #eef5e4;
+  --warn: #9a5408;
+  --warn-wash: #fbf0e2;
+  --block: #b3261e;
+  --block-wash: #fcebe9;
+  --series-1: #2a6fd6;
+  --series-2: #e0601f;
+  --series-3: #1a93b5;
+  --series-4: #b88a00;
+  --series-5: #d6458f;
+  --overlay: rgb(25 25 23 / 0.4);
+  --shadow-float: 0 0 0 1px rgb(25 25 23 / 0.06), 0 8px 24px -6px rgb(25 25 23 / 0.18);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-ctl: 6px;
+  --radius-box: 10px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0b0c0e;
-    --pane: #111216;
-    --surface: #16181c;
-    --surface-2: #1c1e23;
-    --surface-3: #25282e;
-    --line: #23252b;
-    --line-strong: #5b5f6a;
-    --ink: #eceef2;
-    --ink-2: #b3b7c1;
-    --ink-3: #8b909b;
-    --on-ink: #0b0c0e;
-    --primary: #2f6bff;
-    --primary-hover: #4a7eff;
-    --on-primary: #ffffff;
-    --signal: #4d8dff;
-    --signal-text: #86b1ff;
-    --signal-wash: #142240;
-    --trace-idle: #2d3038;
-    --band: #171a22;
-    --band-2: #0b0c0e;
-    --band-ink: #eceef2;
-    --band-ink-2: #a9aebb;
-    --chart-bg: #111216;
-    --chart-ink: #b3b7c1;
-    --shadow-card: none;
-    --ok: #4cc38a;
-    --ok-wash: #132a20;
-    --warn: #ff9a5c;
-    --warn-wash: #2e1f15;
-    --block: #ff6b5e;
-    --block-wash: #301918;
-    --series-1: #5b8dff;
-    --series-2: #3ccf9e;
-    --series-3: #ff7a52;
-    --series-4: #b18cff;
-    --overlay: rgb(0 0 0 / 0.62);
-    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.65);
-    --glow: 0 0 0 1px color-mix(in srgb, var(--signal) 80%, transparent), 0 0 28px -6px color-mix(in srgb, var(--signal) 70%, transparent);
+    --paper: #111213;
+    --pane: #161719;
+    --surface: #1a1b1d;
+    --surface-2: #232427;
+    --surface-3: #2e3033;
+    --line: #2e3033;
+    --line-strong: #6f7177;
+    --ink: #ecece8;
+    --ink-2: #b8b8b1;
+    --ink-3: #8f8f88;
+    --on-ink: #111213;
+    --primary: #5bb4ca;
+    --primary-hover: #7cc5d6;
+    --on-primary: #0b1416;
+    --signal: #5bb4ca;
+    --signal-text: #5bb4ca;
+    --signal-wash: #16303a;
+    --band: #1a1b1d;
+    --band-2: #111213;
+    --band-ink: #ecece8;
+    --band-ink-2: #8f8f88;
+    --chart-bg: #1a1b1d;
+    --chart-ink: #b8b8b1;
+    --trace-idle: #3a3c40;
+    --ok: #8cc152;
+    --ok-wash: #1e2c14;
+    --warn: #e5a54b;
+    --warn-wash: #33260f;
+    --block: #f2786d;
+    --block-wash: #3a1c19;
+    --series-1: #4d8eef;
+    --series-2: #ee7434;
+    --series-3: #1f9fc2;
+    --series-4: #c0920c;
+    --series-5: #e8609f;
+    --overlay: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --paper: #0b0c0e;
-  --pane: #111216;
-  --surface: #16181c;
-  --surface-2: #1c1e23;
-  --surface-3: #25282e;
-  --line: #23252b;
-  --line-strong: #5b5f6a;
-  --ink: #eceef2;
-  --ink-2: #b3b7c1;
-  --ink-3: #8b909b;
-  --on-ink: #0b0c0e;
-  --primary: #2f6bff;
-  --primary-hover: #4a7eff;
-  --on-primary: #ffffff;
-  --signal: #4d8dff;
-  --signal-text: #86b1ff;
-  --signal-wash: #142240;
-  --trace-idle: #2d3038;
-  --band: #171a22;
-  --band-2: #0b0c0e;
-  --band-ink: #eceef2;
-  --band-ink-2: #a9aebb;
-  --chart-bg: #111216;
-  --chart-ink: #b3b7c1;
-  --shadow-card: none;
-  --ok: #4cc38a;
-  --ok-wash: #132a20;
-  --warn: #ff9a5c;
-  --warn-wash: #2e1f15;
-  --block: #ff6b5e;
-  --block-wash: #301918;
-  --series-1: #5b8dff;
-  --series-2: #3ccf9e;
-  --series-3: #ff7a52;
-  --series-4: #b18cff;
-  --overlay: rgb(0 0 0 / 0.62);
-  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.65);
-  --glow: 0 0 0 1px color-mix(in srgb, var(--signal) 80%, transparent), 0 0 28px -6px color-mix(in srgb, var(--signal) 70%, transparent);
+  --paper: #111213;
+  --pane: #161719;
+  --surface: #1a1b1d;
+  --surface-2: #232427;
+  --surface-3: #2e3033;
+  --line: #2e3033;
+  --line-strong: #6f7177;
+  --ink: #ecece8;
+  --ink-2: #b8b8b1;
+  --ink-3: #8f8f88;
+  --on-ink: #111213;
+  --primary: #5bb4ca;
+  --primary-hover: #7cc5d6;
+  --on-primary: #0b1416;
+  --signal: #5bb4ca;
+  --signal-text: #5bb4ca;
+  --signal-wash: #16303a;
+  --band: #1a1b1d;
+  --band-2: #111213;
+  --band-ink: #ecece8;
+  --band-ink-2: #8f8f88;
+  --chart-bg: #1a1b1d;
+  --chart-ink: #b8b8b1;
+  --trace-idle: #3a3c40;
+  --ok: #8cc152;
+  --ok-wash: #1e2c14;
+  --warn: #e5a54b;
+  --warn-wash: #33260f;
+  --block: #f2786d;
+  --block-wash: #3a1c19;
+  --series-1: #4d8eef;
+  --series-2: #ee7434;
+  --series-3: #1f9fc2;
+  --series-4: #c0920c;
+  --series-5: #e8609f;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --color-paper: var(--paper);
   --color-pane: var(--pane);
@@ -172,11 +162,30 @@
   --color-warn-wash: var(--warn-wash);
   --color-block: var(--block);
   --color-block-wash: var(--block-wash);
-  --radius-tag: 4px;
   --radius-ctl: 6px;
-  --radius-panel: 8px;
-  --radius-pane: 12px;
+  --radius-box: 10px;
   --shadow-float: var(--shadow-float);
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--letter-spacing: -0.02em;
+  --text-section: 32px;
+  --text-section--line-height: 40px;
+  --text-section--letter-spacing: -0.015em;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h2: 18px;
+  --text-h2--line-height: 24px;
+  --text-h3: 16px;
+  --text-h3--line-height: 22px;
+  --text-lede: 16px;
+  --text-lede--line-height: 24px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-mono: 13px;
+  --text-mono--line-height: 20px;
 }
 
 @layer base {
@@ -193,17 +202,13 @@
     font-size: 14px;
     line-height: 20px;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings:
-      "tnum" 1,
-      "cv11" 1,
-      "ss03" 1;
+    font-feature-settings: "tnum" 1;
   }
   h1,
   h2,
   h3 {
     margin: 0;
     line-height: 1.25;
-    letter-spacing: -0.015em;
   }
   p {
     margin: 0;
@@ -211,7 +216,7 @@
   :focus-visible {
     outline: 2px solid var(--signal);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-ctl);
   }
   ::selection {
     background: var(--signal-wash);
@@ -355,22 +360,12 @@
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-box);
   }
   .band {
     background: var(--band);
     border-bottom: 1px solid var(--line);
     color: var(--band-ink);
-  }
-  /* The panel that holds signal plots and logs. */
-  /* Engineering-paper grid behind the landing hero, fading out towards the edges. */
-  .hero-grid {
-    background-image:
-      linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: 32px 32px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-    opacity: 0.6;
   }
   .term {
     background: var(--chart-bg);
@@ -380,14 +375,14 @@
   .pane {
     background: var(--pane);
     border: 1px solid var(--line);
-    border-radius: var(--radius-pane);
+    border-radius: var(--radius-box);
   }
 
   .prov {
     display: inline-block;
     margin-left: 4px;
     padding: 0 4px;
-    border-radius: var(--radius-tag);
+    border-radius: var(--radius-ctl);
     border: 1px solid var(--line);
     color: var(--ink-3);
     font-family: var(--font-mono);
@@ -410,7 +405,7 @@
     align-items: center;
     gap: 4px;
     padding: 0 8px;
-    border-radius: var(--radius-tag);
+    border-radius: var(--radius-ctl);
     font-size: 12px;
     font-weight: 500;
     line-height: 20px;
@@ -518,7 +513,7 @@
     min-width: 20px;
     padding: 0 4px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: var(--radius-ctl);
     background: var(--surface-2);
     font-size: 11px;
     line-height: 18px;

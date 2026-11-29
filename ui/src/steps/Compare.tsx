@@ -138,8 +138,8 @@ export function Compare() {
                             <td className="font-mono">{r.rank}</td>
                             <td className="min-w-[130px]">
                               <div className="font-semibold">{c?.family ?? r.chip_id}</div>
-                              <div className="font-mono text-[12px] text-ink-3">{c?.part_number}</div>
-                              <div className="mt-0.5 font-mono text-[12px]">
+                              <div className="font-mono text-caption text-ink-3">{c?.part_number}</div>
+                              <div className="mt-0.5 font-mono text-caption">
                                 <Reading n={m.price_usd} render={(v) => `$${num(v, 2)}`} />
                               </div>
                             </td>
@@ -152,7 +152,7 @@ export function Compare() {
                                   transition={{ ...SOFT_SPRING, delay: 0.1 + (r.rank ?? 0) * 0.04 }}
                                 />
                               </span>
-                              <span className="font-mono text-[13px]">{num(r.score)}</span>
+                              <span className="font-mono text-body">{num(r.score)}</span>
                             </td>
                             <td className="num">
                               <div>
@@ -256,7 +256,7 @@ function ChipChart({ ranked }: { ranked: ChipResult[] }) {
   return (
     <section className="panel px-4 py-4" aria-labelledby="chip-chart">
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-2">
-        <h2 id="chip-chart" className="grow text-[14px] font-semibold">
+        <h2 id="chip-chart" className="grow text-body font-semibold">
           Compare chips <span className="font-normal text-ink-3">· {def.more ? "longer is better" : "shorter is better"}</span>
         </h2>
         <Segmented label="Measure" value={metric} onChange={setMetric} options={options.map((k) => [k, METRICS[k].name])} />
@@ -291,11 +291,11 @@ function TopPick({ r }: { r: ChipResult }) {
     <section className="panel overflow-hidden" aria-labelledby="top-pick">
       <div className="grid grid-cols-1 gap-x-8 gap-y-5 px-5 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
         <div className="min-w-0">
-          <div className="text-[13px] font-medium text-signal-text">Best match for your priority</div>
-          <h2 id="top-pick" className="mt-1 text-[20px] font-semibold">
+          <div className="text-body font-medium text-signal-text">Best match for your priority</div>
+          <h2 id="top-pick" className="mt-1 text-h2 font-semibold">
             {c?.family ?? r.chip_id}
           </h2>
-          <p className="text-[13px] text-ink-3">
+          <p className="text-body text-ink-3">
             {c ? `${ws.vendorName(c.vendor)} · ` : ""}
             <span className="font-mono">{c?.part_number}</span>
             {c ? ` · ${c.core_description}` : ""}
@@ -315,7 +315,7 @@ function TopPick({ r }: { r: ChipResult }) {
             ))}
           </ul>
         </div>
-        <dl className="spec-list self-start text-[13px]">
+        <dl className="spec-list self-start text-body">
           <dt>Time per answer</dt>
           <dd>
             <Reading n={m.latency_ms} render={(v) => `${num(v, 3)} ms`} />
@@ -368,10 +368,10 @@ function LeftOut({ rows }: { rows: ChipResult[] }) {
       <div className="space-y-5">
         {groups.map(([title, list]) => (
           <div key={title}>
-            <h3 className="mb-2 text-[14px] font-semibold">{title}</h3>
-            <ul className="divide-y divide-line rounded-[8px] border border-line">
+            <h3 className="mb-2 text-body font-semibold">{title}</h3>
+            <ul className="divide-y divide-line rounded-box border border-line">
               {list.map((r) => (
-                <li key={r.id} className="grid grid-cols-1 gap-x-4 gap-y-1 px-4 py-2 text-[13px] sm:grid-cols-[200px_1fr]">
+                <li key={r.id} className="grid grid-cols-1 gap-x-4 gap-y-1 px-4 py-2 text-body sm:grid-cols-[200px_1fr]">
                   <span className="font-medium">{ws.chipName(r.chip_id)}</span>
                   <span className="text-ink-2">{why(r)}</span>
                 </li>

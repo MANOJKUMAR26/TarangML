@@ -12,7 +12,7 @@ export function Design() {
       <PageHeader title="Pipeline design" lede="How a recording becomes an answer: windows, then measurements, then the model." />
       <PipelineBlocks />
       {tr && rate ? (
-        <p className="mt-5 max-w-[76ch] text-[13px] text-ink-2">
+        <p className="mt-5 max-w-[76ch] text-body text-ink-2">
           Each answer looks at {num(tr.window_samples)} samples ({num(((tr.window_samples ?? 0) / rate) * 1000)} ms) and a new window starts
           every {num(tr.hop)} samples. The window settings come from the use-case recipe; the measurements and the model are chosen in
           Training, which tries the simplest methods first.

@@ -70,17 +70,17 @@ export function CreateWorkspace() {
 
   return (
     <div className="mx-auto w-full max-w-[1040px] pt-8">
-      <Link href="/home" className="inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink">
+      <Link href="/home" className="inline-flex items-center gap-1 text-body text-ink-3 hover:text-ink">
         <ArrowLeft size={14} aria-hidden /> Home
       </Link>
 
-      <ol className="m-0 mt-6 flex list-none items-center gap-2 p-0 text-[13px]" aria-label="Setup steps">
+      <ol className="m-0 mt-6 flex list-none items-center gap-2 p-0 text-body" aria-label="Setup steps">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             {i ? <span className="h-px w-8 bg-line-strong/50" aria-hidden /> : null}
             <span
               className={cx(
-                "grid h-6 w-6 place-items-center rounded-full border text-[12px] font-medium tabular-nums",
+                "grid h-6 w-6 place-items-center rounded-full border text-caption font-medium tabular-nums",
                 i === 0 ? "border-primary bg-primary text-on-primary" : "border-line text-ink-3",
               )}
             >
@@ -100,14 +100,14 @@ export function CreateWorkspace() {
         className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]"
       >
         <form
-          className="rounded-[12px] border border-line bg-surface"
+          className="rounded-box border border-line bg-surface"
           onSubmit={(e) => {
             e.preventDefault();
             void create();
           }}
         >
           <div className="border-b border-line p-6">
-            <h1 className="text-[20px] font-semibold leading-7">Describe your device</h1>
+            <h1 className="text-h1 font-semibold">Describe your device</h1>
             <p className="mt-1 max-w-[64ch] text-ink-2">
               One or two sentences, the way you would explain it to a colleague. TarangML reads the use case and limits from it; you can
               change them on the next page.
@@ -115,7 +115,7 @@ export function CreateWorkspace() {
           </div>
           <div className="space-y-6 p-6">
             <div>
-              <label htmlFor="objective" className="mb-2 block text-[13px] font-medium">
+              <label htmlFor="objective" className="mb-2 block text-body font-medium">
                 Objective
               </label>
               <textarea
@@ -131,16 +131,16 @@ export function CreateWorkspace() {
                 placeholder="What should the device notice, from which sensor, and how is it powered and connected?"
                 aria-invalid={touched && tooShort}
                 aria-describedby="objective-help"
-                className={cx("field-input resize-y py-2 text-[15px] leading-6", touched && tooShort && "border-block")}
+                className={cx("field-input resize-y py-2 text-body leading-6", touched && tooShort && "border-block")}
               />
-              <p id="objective-help" className={cx("mt-2 text-[12px]", touched && tooShort ? "text-block" : "text-ink-3")}>
+              <p id="objective-help" className={cx("mt-2 text-caption", touched && tooShort ? "text-block" : "text-ink-3")}>
                 {touched && tooShort
                   ? "Add a little more: what it should detect and from which sensor (at least six words)."
                   : `${words} ${words === 1 ? "word" : "words"}`}
               </p>
             </div>
             <div>
-              <label htmlFor="ws-name" className="mb-2 block text-[13px] font-medium">
+              <label htmlFor="ws-name" className="mb-2 block text-body font-medium">
                 Name <span className="font-normal text-ink-3">(optional)</span>
               </label>
               <input
@@ -159,7 +159,7 @@ export function CreateWorkspace() {
             ) : null}
           </div>
           <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
-            <span className="mr-auto hidden text-[12px] text-ink-3 sm:block">
+            <span className="mr-auto hidden text-caption text-ink-3 sm:block">
               <span className="kbd">⌘</span> <span className="kbd">Enter</span> to create
             </span>
             <Link href="/home" className="btn">
@@ -172,8 +172,8 @@ export function CreateWorkspace() {
           </div>
         </form>
 
-        <aside aria-labelledby="checklist-title" className="self-start rounded-[12px] border border-line bg-surface p-6">
-          <h2 id="checklist-title" className="text-[14px] font-semibold">
+        <aside aria-labelledby="checklist-title" className="self-start rounded-box border border-line bg-surface p-6">
+          <h2 id="checklist-title" className="text-body font-semibold">
             A good objective mentions
           </h2>
           <ul className="m-0 mt-4 list-none space-y-4 p-0">
@@ -196,13 +196,13 @@ export function CreateWorkspace() {
                   </motion.span>
                 </AnimatePresence>
                 <span>
-                  <span className={cx("block text-[13px] font-medium", met[i] ? "text-ink" : "text-ink-2")}>{c.label}</span>
-                  <span className="block text-[12px] text-ink-3">{c.hint}</span>
+                  <span className={cx("block text-body font-medium", met[i] ? "text-ink" : "text-ink-2")}>{c.label}</span>
+                  <span className="block text-caption text-ink-3">{c.hint}</span>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="mt-6 border-t border-line pt-4 text-[12px] leading-5 text-ink-3">
+          <p className="mt-6 border-t border-line pt-4 text-caption leading-5 text-ink-3">
             Missing something? That is fine. Anything unclear becomes one short question on the next page.
           </p>
         </aside>

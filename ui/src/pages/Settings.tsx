@@ -112,7 +112,7 @@ export function SettingsPage() {
           <div
             role="radiogroup"
             aria-labelledby="assistant-title"
-            className="divide-y divide-line rounded-[8px] border border-line bg-surface"
+            className="divide-y divide-line rounded-box border border-line bg-surface"
           >
             {providers.map((p) => {
               const on = st.assistant.provider === p.id;
@@ -124,7 +124,7 @@ export function SettingsPage() {
                   aria-checked={on}
                   disabled={pending === "provider"}
                   onClick={() => !on && update({ provider: p.id }, `Assistant set to ${p.title}`, "provider")}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left first:rounded-t-[8px] last:rounded-b-[8px] hover:bg-surface-2"
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left first:rounded-t-box last:rounded-b-box hover:bg-surface-2"
                 >
                   <span
                     className={cx(
@@ -137,7 +137,7 @@ export function SettingsPage() {
                   </span>
                   <span className="min-w-0 grow">
                     <span className="block font-medium">{p.title}</span>
-                    <span className="block text-[13px] text-ink-2">{p.text}</span>
+                    <span className="block text-body text-ink-2">{p.text}</span>
                   </span>
                   {p.id !== "off" && p.ready === false ? <Status tone="warn">Not ready</Status> : null}
                 </button>
@@ -165,7 +165,7 @@ export function SettingsPage() {
             ]}
           />
           {mode === "gemini" ? (
-            <p className="mt-3 max-w-[72ch] text-[13px] text-ink-2">
+            <p className="mt-3 max-w-[72ch] text-body text-ink-2">
               Gemini reports its own confidence, which is not calibrated. Its decisions are logged as Gemini, never as Jev, so they do not
               count when Jev is evaluated.
             </p>
@@ -192,16 +192,16 @@ export function SettingsPage() {
         <Section id="keys-title" title="API keys">
           <p className="max-w-[72ch] text-ink-2">
             Keys are read from environment variables or from this file, and are never saved in settings or shown here. Restart{" "}
-            <code className="rounded-[4px] bg-surface-2 px-1">tinyml serve</code> after changing an environment variable.
+            <code className="rounded-ctl bg-surface-2 px-1">tinyml serve</code> after changing an environment variable.
           </p>
-          <dl className="spec-list mt-4 rounded-[8px] border border-line bg-surface px-4 text-[13px]">
+          <dl className="spec-list mt-4 rounded-box border border-line bg-surface px-4 text-body">
             <Pair label="Key file">
               <CopyText value={SECRETS_PATH} />
             </Pair>
             {Object.entries(status?.keys ?? {}).map(([name, present]) => (
               <Pair key={name} label={KEY_LABEL[name] ?? name}>
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-[12px]">{name}</span>
+                  <span className="font-mono text-caption">{name}</span>
                   <Status tone={present ? "ok" : "neutral"}>{present ? "Found" : "Not set"}</Status>
                 </span>
               </Pair>
@@ -211,7 +211,7 @@ export function SettingsPage() {
 
         <section className="flex items-start gap-6 border-t border-line py-6">
           <div className="grow">
-            <h2 id="gates-title" className="text-[14px] font-semibold">
+            <h2 id="gates-title" className="text-body font-semibold">
               Review gates
             </h2>
             <p className="mt-1 max-w-[72ch] text-ink-2">
@@ -257,12 +257,12 @@ export function SettingsPage() {
               </p>
               <p className="mt-1 max-w-[72ch] text-ink-2">
                 {testable} of them can be built and tested on this computer. Prices and currents are estimates; memory, cores and clocks are
-                datasheet values. Run <code className="rounded-[4px] bg-surface-2 px-1">tinyml doctor</code> to see what is missing for the
+                datasheet values. Run <code className="rounded-ctl bg-surface-2 px-1">tinyml doctor</code> to see what is missing for the
                 rest.
               </p>
             </>
           ) : (
-            <div className="h-10 max-w-[520px] animate-pulse rounded-[6px] bg-surface-2" aria-label="Loading the catalog" />
+            <div className="h-10 max-w-[520px] animate-pulse rounded-ctl bg-surface-2" aria-label="Loading the catalog" />
           )}
         </Section>
       </div>
@@ -273,7 +273,7 @@ export function SettingsPage() {
 function Section({ id, title, lede, children }: { id?: string; title: string; lede?: ReactNode; children: ReactNode }) {
   return (
     <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
-      <h2 id={id} className="text-[14px] font-semibold">
+      <h2 id={id} className="text-body font-semibold">
         {title}
       </h2>
       {lede ? <p className="mt-1 max-w-[72ch] text-ink-2">{lede}</p> : null}
@@ -302,11 +302,11 @@ function ProviderFacts({
     <Status tone="ok">Ready</Status>
   );
   return (
-    <dl className="spec-list mt-4 rounded-[8px] border border-line bg-surface px-4 text-[13px]">
+    <dl className="spec-list mt-4 rounded-box border border-line bg-surface px-4 text-body">
       {models
         ? TASKS.filter(([task]) => models[task]).map(([task, label]) => (
             <Pair key={task} label={label}>
-              <span className="font-mono text-[12px]">{models[task]}</span>
+              <span className="font-mono text-caption">{models[task]}</span>
             </Pair>
           ))
         : null}
@@ -314,7 +314,7 @@ function ProviderFacts({
       <Pair label="Connection">
         <span className="flex flex-wrap items-center gap-2">
           {connection}
-          {facts.last_error ? <span className="font-mono text-[12px] text-ink-2">{facts.last_error}</span> : null}
+          {facts.last_error ? <span className="font-mono text-caption text-ink-2">{facts.last_error}</span> : null}
           <Button size="sm" busy={loading} onClick={onRetry}>
             Check again
           </Button>
@@ -363,7 +363,7 @@ function JevForm({
   };
   return (
     <form
-      className="mt-4 grid gap-4 rounded-[8px] border border-line bg-surface p-4 sm:grid-cols-2"
+      className="mt-4 grid gap-4 rounded-box border border-line bg-surface p-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -397,7 +397,7 @@ function JevForm({
         />
       </Field>
       <div className="flex items-center justify-end gap-2 sm:col-span-2">
-        <span className="mr-auto text-[13px] text-ink-3">The key comes from TYPESAFE_API_KEY.</span>
+        <span className="mr-auto text-body text-ink-3">The key comes from TYPESAFE_API_KEY.</span>
         <Button type="submit" variant="primary" busy={saving} disabled={!dirty}>
           Save
         </Button>
@@ -409,12 +409,12 @@ function JevForm({
 function Field({ label, error, htmlFor, children }: { label: string; error: string | null; htmlFor: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-[13px] font-medium">
+      <label htmlFor={htmlFor} className="mb-1 block text-body font-medium">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="mt-1 text-[12px] text-block" role="alert">
+        <p className="mt-1 text-caption text-block" role="alert">
           {error}
         </p>
       ) : null}
@@ -428,9 +428,9 @@ function SettingsSkeleton() {
     <div aria-busy="true" aria-label="Loading settings">
       <PageHeader title="Settings" lede="These apply to every workspace on this computer." />
       <div className="max-w-[760px] space-y-3">
-        <div className="h-5 w-32 animate-pulse rounded-[4px] bg-surface-3" />
-        <div className="h-4 w-[60ch] max-w-full animate-pulse rounded-[4px] bg-surface-2" />
-        <div className="h-[280px] animate-pulse rounded-[8px] border border-line bg-surface" />
+        <div className="h-5 w-32 animate-pulse rounded-ctl bg-surface-3" />
+        <div className="h-4 w-[60ch] max-w-full animate-pulse rounded-ctl bg-surface-2" />
+        <div className="h-[280px] animate-pulse rounded-box border border-line bg-surface" />
       </div>
     </div>
   );

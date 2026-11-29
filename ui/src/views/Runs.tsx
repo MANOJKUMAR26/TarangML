@@ -76,13 +76,13 @@ export function Runs() {
                       >
                         {on ? <span className="absolute inset-y-0 left-0 w-[3px] bg-signal" aria-hidden /> : null}
                         <span className="flex items-center gap-2">
-                          <span className="grow text-[14px] font-medium">{JOB_TITLES[j.kind] ?? j.kind}</span>
+                          <span className="grow text-body font-medium">{JOB_TITLES[j.kind] ?? j.kind}</span>
                           <Status tone={tone}>
                             {j.status === "running" ? <span className="spinner !h-2.5 !w-2.5 !border-[1.5px]" /> : null}
                             {word}
                           </Status>
                         </span>
-                        <span className="mt-0.5 block truncate text-[12px] text-ink-3">
+                        <span className="mt-0.5 block truncate text-caption text-ink-3">
                           {[
                             j.params?.chip_id ? ws.chipName(j.params.chip_id) : null,
                             relativeTime(j.created_at),
@@ -97,7 +97,7 @@ export function Runs() {
                 })}
               </ul>
             ) : (
-              <p className="px-4 py-6 text-[13px] text-ink-3">No runs match this filter.</p>
+              <p className="px-4 py-6 text-body text-ink-3">No runs match this filter.</p>
             )}
           </section>
           {selected ? <RunLog key={selected.id} job={selected} /> : null}
@@ -143,14 +143,14 @@ function RunLog({ job }: { job: Job }) {
   };
 
   return (
-    <section aria-label={`${title} log`} className="term min-w-0 overflow-hidden rounded-[var(--radius-panel)] border border-line">
+    <section aria-label={`${title} log`} className="term min-w-0 overflow-hidden rounded-box border border-line">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3">
         <div className="min-w-0 grow">
           <div className="flex items-center gap-2">
-            <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
+            <h2 className="text-body font-semibold text-ink">{title}</h2>
             <Status tone={tone}>{word}</Status>
           </div>
-          <div className="mt-0.5 truncate font-mono text-[12px] text-ink-3">
+          <div className="mt-0.5 truncate font-mono text-caption text-ink-3">
             {[
               job.id,
               job.params?.chip_id ? ws.chipName(job.params.chip_id) : null,
@@ -206,9 +206,9 @@ function RunLog({ job }: { job: Job }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter lines"
           aria-label="Filter the log"
-          className="h-7 min-w-0 grow bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-ink-3"
+          className="h-7 min-w-0 grow bg-transparent font-mono text-body text-ink outline-none placeholder:text-ink-3"
         />
-        <span className="flex-none font-mono text-[11px] text-ink-3">{lines.length} lines</span>
+        <span className="flex-none font-mono text-caption text-ink-3">{lines.length} lines</span>
       </div>
       <div
         ref={scroller}
@@ -216,14 +216,14 @@ function RunLog({ job }: { job: Job }) {
           const el = e.currentTarget;
           pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
         }}
-        className="h-[min(58vh,560px)] overflow-y-auto px-4 py-3 font-mono text-[12px] leading-[1.75] [overflow-anchor:none]"
+        className="h-[min(58vh,560px)] overflow-y-auto px-4 py-3 font-mono text-caption leading-[1.75] [overflow-anchor:none]"
         role="log"
         aria-live={live ? "polite" : "off"}
       >
         {lines.length ? (
           <LogLines job={job} lines={lines} live={live} query={query} />
         ) : (
-          <p className="font-sans text-[13px] text-ink-3">{live ? "Waiting for the first line…" : "This run wrote no output."}</p>
+          <p className="font-sans text-body text-ink-3">{live ? "Waiting for the first line…" : "This run wrote no output."}</p>
         )}
       </div>
       <Confirm

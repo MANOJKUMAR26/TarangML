@@ -4,7 +4,7 @@ import { num } from "../format";
 import { SOFT_SPRING } from "../motion";
 import { Segmented, cx } from "./ui";
 
-export const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+export const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
 const color = (k: number) => SERIES[k % SERIES.length];
 
 /** The rendered width of a chart's box, so the SVG draws at real pixels and its text never scales. */
@@ -54,7 +54,7 @@ const anchor = (x: number, left: number, right: number) => (x > right - 24 ? "en
 /** Clickable legend entries that hide or show a series. At least one stays visible. */
 function Legend({ names, hidden, onToggle }: { names: string[]; hidden?: Set<string>; onToggle?: (name: string) => void }) {
   return (
-    <div className="mt-2 flex flex-wrap gap-x-1 gap-y-1 text-[13px] text-ink-2">
+    <div className="mt-2 flex flex-wrap gap-x-1 gap-y-1 text-body text-ink-2">
       {names.map((n, k) => {
         const off = hidden?.has(n);
         const body = (
@@ -69,7 +69,7 @@ function Legend({ names, hidden, onToggle }: { names: string[]; hidden?: Set<str
             type="button"
             aria-pressed={!off}
             onClick={() => onToggle(n)}
-            className="inline-flex items-center gap-2 rounded-[4px] px-2 py-0 hover:bg-surface-2"
+            className="inline-flex items-center gap-2 rounded-ctl px-2 py-0 hover:bg-surface-2"
           >
             {body}
           </button>
@@ -87,7 +87,7 @@ function Tip({ x, width, children }: { x: number; width: number; children: React
   const right = x > width * 0.62;
   return (
     <div
-      className="pointer-events-none absolute top-1 z-10 min-w-[120px] rounded-[6px] border border-line bg-surface px-3 py-2 text-[12px] shadow-float"
+      className="pointer-events-none absolute top-1 z-10 min-w-[120px] rounded-ctl border border-line bg-surface px-3 py-2 text-caption shadow-float"
       style={right ? { right: width - x + 10 } : { left: x + 10 }}
     >
       {children}
@@ -176,7 +176,7 @@ export function LineChart({
     <figure className="m-0">
       <div
         ref={ref}
-        className="relative rounded-[6px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="relative rounded-ctl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         tabIndex={0}
         onKeyDown={key}
         onBlur={() => setAt(null)}
@@ -401,7 +401,7 @@ export function Histogram({
     <figure className="m-0">
       <div
         ref={ref}
-        className="relative rounded-[6px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="relative rounded-ctl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         tabIndex={0}
         onKeyDown={key}
         onBlur={() => setAt(null)}
@@ -547,22 +547,22 @@ export function Confusion({ matrix, classes }: { matrix: number[][]; classes: st
   const scores = classScores(matrix);
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[360px] border-separate border-spacing-[3px] text-[13px]">
+      <table className="w-full min-w-[360px] border-separate border-spacing-[3px] text-body">
         <thead>
           <tr>
-            <th className="px-2 pb-1 text-left text-[12px] font-medium text-ink-3">Real ↓ / Answer →</th>
+            <th className="px-2 pb-1 text-left text-caption font-medium text-ink-3">Real ↓ / Answer →</th>
             {classes.map((c) => (
-              <th key={c} className="px-2 pb-1 text-center font-mono text-[12px] font-medium text-ink-2">
+              <th key={c} className="px-2 pb-1 text-center font-mono text-caption font-medium text-ink-2">
                 {c}
               </th>
             ))}
-            <th className="px-2 pb-1 text-center text-[12px] font-medium text-ink-3">Recall</th>
+            <th className="px-2 pb-1 text-center text-caption font-medium text-ink-3">Recall</th>
           </tr>
         </thead>
         <tbody>
           {matrix.map((row, i) => (
             <tr key={classes[i]}>
-              <th className="whitespace-nowrap px-2 text-left font-mono text-[12px] font-medium text-ink-2">{classes[i]}</th>
+              <th className="whitespace-nowrap px-2 text-left font-mono text-caption font-medium text-ink-2">{classes[i]}</th>
               {row.map((v, j) => {
                 const s = scores.rows[i].actual ? v / scores.rows[i].actual : 0;
                 const right = i === j;
@@ -572,7 +572,7 @@ export function Confusion({ matrix, classes }: { matrix: number[][]; classes: st
                     key={j}
                     title={`${classes[i]} answered as ${classes[j]}: ${v} windows`}
                     className={cx(
-                      "h-11 min-w-[56px] rounded-[4px] px-1 text-center align-middle",
+                      "h-11 min-w-[56px] rounded-ctl px-1 text-center align-middle",
                       strong ? "font-semibold text-on-ink" : "text-ink",
                     )}
                     style={{
@@ -586,7 +586,7 @@ export function Confusion({ matrix, classes }: { matrix: number[][]; classes: st
                     }}
                   >
                     <div className="font-mono">{share(s)}</div>
-                    <div className={cx("text-[11px]", strong ? "opacity-85" : "text-ink-3")}>{v}</div>
+                    <div className={cx("text-caption", strong ? "opacity-85" : "text-ink-3")}>{v}</div>
                   </td>
                 );
               })}
@@ -594,7 +594,7 @@ export function Confusion({ matrix, classes }: { matrix: number[][]; classes: st
             </tr>
           ))}
           <tr>
-            <th className="px-2 pt-1 text-left text-[12px] font-medium text-ink-3">Precision</th>
+            <th className="px-2 pt-1 text-left text-caption font-medium text-ink-3">Precision</th>
             {scores.rows.map((r, k) => (
               <td key={k} className="px-2 pt-1 text-center font-mono">
                 {share(r.precision)}
@@ -603,7 +603,7 @@ export function Confusion({ matrix, classes }: { matrix: number[][]; classes: st
             <td />
           </tr>
           <tr>
-            <th className="px-2 text-left text-[12px] font-medium text-ink-3">F1 score</th>
+            <th className="px-2 text-left text-caption font-medium text-ink-3">F1 score</th>
             {scores.rows.map((r, k) => (
               <td key={k} className="px-2 text-center font-mono">
                 {r.f1 == null ? "–" : num(r.f1, 2)}
@@ -653,13 +653,13 @@ export function BarList({
           role="listitem"
           key={it.key}
           className={cx(
-            "grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[6px] px-2 py-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]",
+            "grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-ctl px-2 py-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto]",
             it.current && "bg-signal-wash",
           )}
         >
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-medium">{it.label}</div>
-            {it.sub ? <div className="truncate text-[12px] text-ink-3">{it.sub}</div> : null}
+            <div className="truncate text-body font-medium">{it.label}</div>
+            {it.sub ? <div className="truncate text-caption text-ink-3">{it.sub}</div> : null}
           </div>
           <div className="relative h-2.5 rounded-full bg-surface-3">
             {it.value != null && top > 0 ? (
@@ -672,18 +672,18 @@ export function BarList({
             ) : null}
             {goal && top > 0 ? (
               <div
-                className="absolute -bottom-1 -top-1 w-0.5 rounded bg-ink"
+                className="absolute -bottom-1 -top-1 w-0.5 rounded-ctl bg-ink"
                 style={{ left: `calc(${Math.min(1, goal.value / top) * 100}% - 1px)` }}
                 title={goal.label}
               />
             ) : null}
           </div>
-          <div className="whitespace-nowrap text-right text-[13px]">{it.text}</div>
+          <div className="whitespace-nowrap text-right text-body">{it.text}</div>
         </div>
       ))}
       {goal ? (
-        <div className="flex items-center gap-2 px-2 text-[12px] text-ink-3">
-          <span className="inline-block h-3 w-0.5 rounded bg-ink" aria-hidden /> {goal.label}
+        <div className="flex items-center gap-2 px-2 text-caption text-ink-3">
+          <span className="inline-block h-3 w-0.5 rounded-ctl bg-ink" aria-hidden /> {goal.label}
         </div>
       ) : null}
     </div>
@@ -696,7 +696,7 @@ export function BudgetBar({ label, used, of, share: s }: { label: string; used: 
   const tone = s == null ? "bg-line-strong" : s > 1 ? "bg-block" : s > 0.8 ? "bg-warn" : "bg-signal";
   return (
     <div className="min-w-0">
-      <div className="flex items-baseline gap-2 text-[12px]">
+      <div className="flex items-baseline gap-2 text-caption">
         <span className="font-medium text-ink-3">{label}</span>
         {s != null ? (
           <span className={cx("ml-auto font-mono", s > 1 ? "text-block" : "text-ink-3")}>
@@ -704,7 +704,7 @@ export function BudgetBar({ label, used, of, share: s }: { label: string; used: 
           </span>
         ) : null}
       </div>
-      <div className="mt-0.5 truncate text-[13px]">
+      <div className="mt-0.5 truncate text-body">
         {used}
         {of ? <span className="text-ink-3"> of {of}</span> : null}
       </div>

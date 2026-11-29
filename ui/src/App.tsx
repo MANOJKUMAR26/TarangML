@@ -111,7 +111,7 @@ export function App() {
         <ConnectionBanner />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-ctl focus:bg-surface focus:px-3 focus:py-2"
         >
           Skip to the content
         </a>
@@ -274,7 +274,7 @@ function ViewTransition({ view, children }: { view: ViewSlug; children: ReactNod
 
 /** Matches the dashboard's geometry (band, four summary cards, two panels) so nothing shifts when data arrives. */
 function WorkspaceSkeleton() {
-  const bar = "animate-pulse rounded-[4px] bg-surface-3";
+  const bar = "animate-pulse rounded-ctl bg-surface-3";
   return (
     <div role="status" aria-label="Opening the workspace" className="-mt-8">
       <div className="band -mx-4 mb-6 px-4 pb-5 pt-5 sm:-mx-6 sm:px-6">
@@ -282,7 +282,7 @@ function WorkspaceSkeleton() {
         <div className={`${bar} mt-2 h-4 w-80 max-w-full`} />
         <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-[92px] rounded-[8px] border border-line bg-surface p-4">
+            <div key={i} className="h-[92px] rounded-box border border-line bg-surface p-4">
               <div className={`${bar} h-3 w-24`} />
               <div className={`${bar} mt-3 h-5 w-16`} />
             </div>
@@ -290,8 +290,8 @@ function WorkspaceSkeleton() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <div className="h-56 rounded-[8px] border border-line bg-surface" />
-        <div className="h-56 rounded-[8px] border border-line bg-surface" />
+        <div className="h-56 rounded-box border border-line bg-surface" />
+        <div className="h-56 rounded-box border border-line bg-surface" />
       </div>
     </div>
   );

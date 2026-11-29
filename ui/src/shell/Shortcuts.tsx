@@ -88,7 +88,7 @@ export function ShortcutsDialog() {
   const panel = usePanel();
   return (
     <Modal open={panel.shortcuts} onOpenChange={panel.setShortcuts} title="Keyboard shortcuts">
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-[13px]">
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2 text-body">
         {LIST.map(([k, what]) => (
           <div key={k} className="contents">
             <dt className="flex gap-1">

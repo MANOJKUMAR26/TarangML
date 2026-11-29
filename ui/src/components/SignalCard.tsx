@@ -36,10 +36,10 @@ export function SignalCard({ framed = true }: { framed?: boolean }) {
   const calm = useReducedMotion();
   return (
     <figure
-      className={cx("m-0 overflow-hidden bg-surface", framed && "rounded-[12px] border border-line")}
+      className={cx("m-0 overflow-hidden bg-surface", framed && "rounded-box border border-line")}
       aria-label="Recordings flow through a model window into a C library"
     >
-      <div className="flex items-center gap-4 border-b border-line px-4 py-2 text-[12px]">
+      <div className="flex items-center gap-4 border-b border-line px-4 py-2 text-caption">
         <span className="font-medium text-ink">pump_vibration.csv</span>
         <span className="ml-auto flex items-center gap-3 text-ink-3">
           {TRACES.map((t) => (
@@ -84,13 +84,13 @@ export function SignalCard({ framed = true }: { framed?: boolean }) {
           </text>
         </svg>
       </div>
-      <ol className="m-0 flex list-none items-center gap-2 border-t border-line px-4 py-3 text-[12px]">
+      <ol className="m-0 flex list-none items-center gap-2 border-t border-line px-4 py-3 text-caption">
         {PIPE.map((step, i) => (
           <li key={step} className="flex min-w-0 items-center gap-2">
             {i ? <PipeLink delay={i} /> : null}
             <span
               className={cx(
-                "inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 font-medium",
+                "inline-flex h-7 items-center gap-1 rounded-ctl border px-2 font-medium",
                 i === PIPE.length - 1 ? "border-ok/40 bg-ok-wash text-ok" : "border-line bg-surface-2 text-ink-2",
               )}
             >

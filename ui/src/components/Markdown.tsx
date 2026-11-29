@@ -5,7 +5,7 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`"))
       return (
-        <code key={i} className="rounded bg-surface-2 px-1 text-[0.92em]">
+        <code key={i} className="rounded-ctl bg-surface-2 px-1 text-[0.92em]">
           {part.slice(1, -1)}
         </code>
       );
@@ -63,13 +63,13 @@ export function Markdown({ text }: { text: string }) {
       );
     else if (line.startsWith("## "))
       out.push(
-        <h3 key={i} className="mt-4 text-[14px] font-semibold">
+        <h3 key={i} className="mt-4 text-body font-semibold">
           {inline(line.slice(3))}
         </h3>,
       );
     else if (line.startsWith("# "))
       out.push(
-        <h2 key={i} className="mt-2 text-[16px] font-semibold">
+        <h2 key={i} className="mt-2 text-h3 font-semibold">
           {inline(line.slice(2))}
         </h2>,
       );
@@ -93,5 +93,5 @@ export function Markdown({ text }: { text: string }) {
         {(code as string[]).join("\n")}
       </pre>,
     );
-  return <div className="text-[14px] leading-relaxed">{out}</div>;
+  return <div className="text-body leading-relaxed">{out}</div>;
 }

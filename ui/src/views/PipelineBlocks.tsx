@@ -113,29 +113,29 @@ export function PipelineBlocks({ compact }: { compact?: boolean }) {
                 transition={{ ...SPRING, delay: i * 0.07 }}
                 className={cx(
                   "panel relative flex h-full flex-col overflow-hidden",
-                  live && b.id !== "output" && b.id !== "input" && "shadow-[var(--glow)]",
+                  live && b.id !== "output" && b.id !== "input" && "border-signal",
                 )}
               >
                 <div className="flex items-start gap-3 px-4 pb-2 pt-4">
                   <div className="min-w-0 grow">
-                    <div className="text-[12px] font-medium text-ink-3">{b.kind}</div>
-                    <h3 className="truncate text-[14px] font-semibold">{b.title}</h3>
+                    <div className="text-caption font-medium text-ink-3">{b.kind}</div>
+                    <h3 className="truncate text-body font-semibold">{b.title}</h3>
                   </div>
                   <span
-                    className="grid h-8 w-8 flex-none place-items-center rounded-[6px] border border-line bg-surface-2 text-ink-2"
+                    className="grid h-8 w-8 flex-none place-items-center rounded-ctl border border-line bg-surface-2 text-ink-2"
                     aria-hidden
                   >
                     <Icon size={16} />
                   </span>
                 </div>
                 {b.empty ? (
-                  <p className="px-4 pb-4 text-[13px] text-ink-3">{b.empty}</p>
+                  <p className="px-4 pb-4 text-body text-ink-3">{b.empty}</p>
                 ) : (
                   <dl className={cx("m-0 grow px-4", compact ? "pb-3" : "pb-2")}>
                     {(compact ? b.rows.slice(0, 2) : b.rows).map(([k, v]) => (
                       <div key={k} className="border-t border-dashed border-line py-2 first:border-t-0">
-                        <dt className="text-[12px] text-ink-3">{k}</dt>
-                        <dd className="m-0 break-words font-mono text-[13px]">{v}</dd>
+                        <dt className="text-caption text-ink-3">{k}</dt>
+                        <dd className="m-0 break-words font-mono text-body">{v}</dd>
                       </div>
                     ))}
                   </dl>
@@ -144,7 +144,7 @@ export function PipelineBlocks({ compact }: { compact?: boolean }) {
                   <div className="mt-auto border-t border-line px-4 py-2">
                     <Link
                       href={viewPath(ws.pid, b.edit.view)}
-                      className="inline-flex items-center gap-1 text-[13px] font-medium text-signal-text hover:underline"
+                      className="inline-flex items-center gap-1 text-body font-medium text-signal-text hover:underline"
                     >
                       {b.edit.label}
                       <ArrowRight size={12} weight="bold" />

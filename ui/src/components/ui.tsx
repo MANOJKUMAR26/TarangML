@@ -49,7 +49,7 @@ export function Hint({ label, children }: { label: ReactNode; children: ReactNod
       <Tooltip.Portal>
         <Tooltip.Content
           sideOffset={6}
-          className="anim-tooltip z-[70] max-w-xs rounded-[6px] bg-ink px-3 py-2 text-[13px] leading-snug text-on-ink shadow-float"
+          className="anim-tooltip z-[70] max-w-xs rounded-ctl bg-ink px-3 py-2 text-body leading-snug text-on-ink shadow-float"
         >
           {label}
         </Tooltip.Content>
@@ -89,13 +89,13 @@ export function CopyText({ value, max, className }: { value: string; max?: numbe
   };
   return (
     <span className={cx("inline-flex min-w-0 items-center gap-1", className)}>
-      <span className="truncate font-mono text-[12px] tabular-nums" title={value}>
+      <span className="truncate font-mono text-caption tabular-nums" title={value}>
         {max ? middleEllipsis(value, max) : value}
       </span>
       <button
         type="button"
         onClick={copy}
-        className="grid h-6 w-6 flex-none place-items-center rounded-[4px] text-ink-3 hover:bg-surface-2 hover:text-ink"
+        className="grid h-6 w-6 flex-none place-items-center rounded-ctl text-ink-3 hover:bg-surface-2 hover:text-ink"
         aria-label={copied ? "Copied" : `Copy ${value}`}
         title={copied ? "Copied" : "Copy"}
       >
@@ -144,7 +144,7 @@ export function Callout({
 }) {
   const { Icon, cls, icon } = CALLOUT[level];
   return (
-    <div className={cx("flex items-start gap-3 rounded-[8px] border px-4 py-3", cls)}>
+    <div className={cx("flex items-start gap-3 rounded-box border px-4 py-3", cls)}>
       <Icon size={18} weight="fill" className={cx("mt-0.5 flex-none", icon)} />
       <div className="min-w-0 grow">
         {title ? <div className="font-medium">{title}</div> : null}
@@ -198,9 +198,9 @@ export function PageHeader({
     <header className={cx("band -mx-4 mb-6 px-4 pt-5 sm:-mx-6 sm:px-6", tabs?.length ? "pb-0" : "pb-5")}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[76ch] grow basis-[420px]">
-          {eyebrow ? <div className="mb-1 text-[12px] font-medium text-band-ink-2">{eyebrow}</div> : null}
-          <h1 className="text-[20px] font-semibold leading-7 text-band-ink">{title}</h1>
-          {lede ? <p className="mt-1 text-[14px] text-band-ink-2">{lede}</p> : null}
+          {eyebrow ? <div className="mb-1 text-caption font-medium text-band-ink-2">{eyebrow}</div> : null}
+          <h1 className="text-h1 font-semibold text-band-ink">{title}</h1>
+          {lede ? <p className="mt-1 text-body text-band-ink-2">{lede}</p> : null}
         </div>
         {actions ? <div className="band-actions ml-auto flex flex-wrap gap-2">{actions}</div> : null}
       </div>
@@ -210,12 +210,12 @@ export function PageHeader({
           {tabs.map((t) => {
             if (t.disabled)
               return (
-                <span key={t.label} aria-disabled className="flex h-10 flex-none items-center text-[13px] text-band-ink-2/60">
+                <span key={t.label} aria-disabled className="flex h-10 flex-none items-center text-body text-band-ink-2/60">
                   {t.label}
                 </span>
               );
             const cls = cx(
-              "relative flex h-10 flex-none items-center gap-2 text-[13px] font-medium",
+              "relative flex h-10 flex-none items-center gap-2 text-body font-medium",
               t.current ? "text-ink" : "text-band-ink-2 hover:text-band-ink",
             );
             const body = (
@@ -230,7 +230,7 @@ export function PageHeader({
                 ) : null}
                 <span className="relative">{t.label}</span>
                 {t.count !== undefined ? (
-                  <span className="relative rounded-full bg-surface-2 px-2 text-[11px] tabular-nums text-ink-2">{t.count}</span>
+                  <span className="relative rounded-full bg-surface-2 px-2 text-caption tabular-nums text-ink-2">{t.count}</span>
                 ) : null}
               </>
             );
@@ -256,9 +256,9 @@ export function StatCard({ label, value, sub, figure }: { label: string; value: 
     <div className="@container panel min-w-0 text-ink">
       <div className="flex min-h-[80px] items-center gap-4 px-4 py-3 @[200px]:px-4">
         <div className="min-w-0 grow">
-          <div className="truncate text-[12px] font-medium text-ink-3">{label}</div>
-          <div className="mt-0.5 truncate text-[16px] font-semibold tracking-[-0.01em] @[200px]:text-[20px]">{value}</div>
-          {sub ? <div className="truncate text-[12px] text-ink-3">{sub}</div> : null}
+          <div className="truncate text-caption font-medium text-ink-3">{label}</div>
+          <div className="mt-0.5 truncate text-h3 font-semibold tracking-[-0.01em] @[200px]:text-h2">{value}</div>
+          {sub ? <div className="truncate text-caption text-ink-3">{sub}</div> : null}
         </div>
         {figure ? <div className="hidden flex-none @[240px]:block">{figure}</div> : null}
       </div>
@@ -269,8 +269,8 @@ export function StatCard({ label, value, sub, figure }: { label: string; value: 
 export function SectionTitle({ title, hint, right }: { title: ReactNode; hint?: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h2 className="text-[14px] font-semibold">{title}</h2>
-      {hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
+      <h2 className="text-body font-semibold">{title}</h2>
+      {hint ? <span className="text-body text-ink-3">{hint}</span> : null}
       {right ? <div className="ml-auto flex items-center gap-2">{right}</div> : null}
     </div>
   );
@@ -293,7 +293,7 @@ export function Disclosure({
       <button
         type="button"
         aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-[8px] px-4 py-3 text-left font-medium hover:bg-surface-2"
+        className="flex w-full items-center gap-2 rounded-box px-4 py-3 text-left font-medium hover:bg-surface-2"
         onClick={() => {
           if (!open) onOpen?.();
           setOpen(!open);
@@ -335,7 +335,7 @@ export function Segmented<T extends string>({
 }) {
   const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-[8px] border border-line bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-box border border-line bg-surface-2 p-1">
       {options.map(([v, text]) => (
         <button
           key={v}
@@ -343,16 +343,13 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === v}
           onClick={() => onChange(v)}
-          className={cx(
-            "relative min-h-8 rounded-[4px] px-3 text-[13px] font-medium",
-            value === v ? "text-ink" : "text-ink-2 hover:text-ink",
-          )}
+          className={cx("relative min-h-8 rounded-ctl px-3 text-body font-medium", value === v ? "text-ink" : "text-ink-2 hover:text-ink")}
         >
           {value === v ? (
             <motion.span
               layoutId={`seg-${id}`}
               transition={SPRING}
-              className="absolute inset-0 rounded-[4px] bg-surface shadow-[0_0_0_1px_var(--line-strong)]"
+              className="absolute inset-0 rounded-ctl bg-surface shadow-[0_0_0_1px_var(--line-strong)]"
               aria-hidden
             />
           ) : null}
@@ -379,7 +376,7 @@ export function Empty({
       <span className="mb-1 grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink-2">
         <Icon size={22} />
       </span>
-      <div className="text-[14px] font-semibold">{title}</div>
+      <div className="text-body font-semibold">{title}</div>
       {children ? <div className="max-w-md text-ink-2">{children}</div> : null}
       {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
@@ -397,7 +394,7 @@ export function Meter({ value, goal, passed }: { value: number; goal: number; pa
         animate={{ scaleX: Math.max(0.02, Math.min(1, value)) }}
         transition={{ ...SOFT_SPRING, delay: 0.08 }}
       />
-      <div className="absolute -top-1 h-3.5 w-0.5 rounded bg-ink" style={{ left: `calc(${goal * 100}% - 1px)` }} title="target" />
+      <div className="absolute -top-1 h-3.5 w-0.5 rounded-ctl bg-ink" style={{ left: `calc(${goal * 100}% - 1px)` }} title="target" />
     </div>
   );
 }
@@ -415,7 +412,7 @@ export function ActionBar({ children, note, back }: { children?: ReactNode; note
               <CaretLeft size={14} weight="bold" /> {back.label}
             </Link>
           ) : null}
-          <div className="hidden min-w-0 grow basis-[200px] text-[14px] text-ink-2 sm:block">{note}</div>
+          <div className="hidden min-w-0 grow basis-[200px] text-body text-ink-2 sm:block">{note}</div>
           <div className="grow sm:hidden" />
           <div className="flex flex-wrap gap-2">{children}</div>
         </div>
@@ -445,14 +442,14 @@ export function Modal({
         <Dialog.Overlay className="anim-overlay fixed inset-0 z-50 bg-[var(--overlay)]" />
         <Dialog.Content
           className={cx(
-            "anim-dialog fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-32px)] -translate-x-1/2 flex-col rounded-[12px] border border-line bg-surface shadow-float",
+            "anim-dialog fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-32px)] -translate-x-1/2 flex-col rounded-box border border-line bg-surface shadow-float",
             wide ? "max-w-4xl" : "max-w-lg",
           )}
         >
           <div className="flex items-start gap-3 border-b border-line px-5 py-4">
             <div className="min-w-0 grow">
-              <Dialog.Title className="text-[16px] font-semibold">{title}</Dialog.Title>
-              {description ? <Dialog.Description className="mt-0.5 text-[13px] text-ink-2">{description}</Dialog.Description> : null}
+              <Dialog.Title className="text-h3 font-semibold">{title}</Dialog.Title>
+              {description ? <Dialog.Description className="mt-0.5 text-body text-ink-2">{description}</Dialog.Description> : null}
             </div>
             <Dialog.Close className="icon-btn -mr-2 -mt-1" aria-label="Close">
               <X size={16} />

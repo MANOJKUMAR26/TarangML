@@ -71,7 +71,7 @@ export function StageNode({ s, size = 22 }: { s: StageInfo; size?: number }) {
   return (
     <span
       className={cx(
-        "relative grid flex-none place-items-center rounded-full border-[1.5px] font-mono text-[11px] font-medium transition-colors duration-300",
+        "relative grid flex-none place-items-center rounded-full border-[1.5px] font-mono text-caption font-medium transition-colors duration-300",
         s.state === "done" && !s.live && "border-ok bg-ok-wash text-ok",
         s.state === "open" && !s.live && "border-line-strong bg-surface text-ink-2",
         (s.state === "locked" || s.state === "skipped") && "border-dashed border-line-strong bg-surface text-ink-3",

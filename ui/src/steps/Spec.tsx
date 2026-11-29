@@ -56,7 +56,7 @@ export function Spec() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal className="panel min-w-0">
           <div className="flex min-h-12 items-center gap-2 border-b border-line px-4 py-2">
-            <h2 className="text-[13px] font-semibold">Objective</h2>
+            <h2 className="text-body font-semibold">Objective</h2>
             {!editing ? (
               <Button size="sm" variant="ghost" icon={PencilSimple} className="ml-auto" onClick={() => setEditing(true)}>
                 Edit
@@ -71,12 +71,12 @@ export function Spec() {
               <textarea
                 id="objective"
                 autoFocus
-                className="field-input min-h-[140px] resize-y text-[14px] leading-relaxed"
+                className="field-input min-h-[140px] resize-y text-body leading-relaxed"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="grow text-[12px] text-ink-3">
+                <span className="grow text-caption text-ink-3">
                   Saving a changed objective creates a new workspace; this one stays as it is.
                 </span>
                 <Button
@@ -99,16 +99,16 @@ export function Spec() {
               </div>
             </div>
           ) : (
-            <p className="px-4 py-3 text-[14px] leading-relaxed">{project.description}</p>
+            <p className="px-4 py-3 text-body leading-relaxed">{project.description}</p>
           )}
         </Reveal>
 
         <Reveal order={1} className="panel min-w-0">
           <div className="flex min-h-12 items-center gap-2 border-b border-line px-4 py-2">
-            <h2 className="text-[13px] font-semibold">Derived specification</h2>
+            <h2 className="text-body font-semibold">Derived specification</h2>
             {unconfirmed.size ? <Status tone="warn">{unconfirmed.size} unconfirmed</Status> : <Status tone="ok">Confirmed</Status>}
           </div>
-          <dl className="spec-list px-4 py-1 text-[13px]">
+          <dl className="spec-list px-4 py-1 text-body">
             {rows.map(([key, label, value]) => (
               <Fragment key={key}>
                 <dt>{label}</dt>
@@ -129,7 +129,7 @@ export function Spec() {
       {recipe ? (
         <Reveal order={2} className="mt-6">
           <SectionTitle title="Acceptance targets" hint={`from the ${recipe.title.toLowerCase()} recipe`} />
-          <dl className="panel spec-list px-4 py-1 text-[13px]">
+          <dl className="panel spec-list px-4 py-1 text-body">
             {spec.task === "anomaly" && target ? (
               <>
                 <dt>Faults caught</dt>
@@ -150,7 +150,7 @@ export function Spec() {
       ) : null}
 
       {unconfirmed.size ? (
-        <p className="mt-4 text-[13px] text-ink-3">
+        <p className="mt-4 text-body text-ink-3">
           Unconfirmed: {[...unconfirmed].map((k) => DECISION_FIELD[k] ?? k.replaceAll("_", " ")).join(", ")}. Confirm them in the assistant
           panel.
         </p>

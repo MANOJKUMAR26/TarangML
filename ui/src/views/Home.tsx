@@ -65,14 +65,11 @@ function Recent({ projects, recent }: { projects: ReturnType<typeof useProjects>
   return (
     <section className="panel min-w-0 overflow-hidden" aria-labelledby="recent-title">
       <div className="flex h-12 items-center gap-3 border-b border-line px-4">
-        <h2 id="recent-title" className="text-[14px] font-semibold">
+        <h2 id="recent-title" className="text-body font-semibold">
           Recent workspaces
         </h2>
-        {projects.data?.length ? <span className="text-[12px] tabular-nums text-ink-3">{projects.data.length} in total</span> : null}
-        <Link
-          href="/workspaces"
-          className="ml-auto inline-flex items-center gap-1 text-[13px] font-medium text-signal-text hover:underline"
-        >
+        {projects.data?.length ? <span className="text-caption tabular-nums text-ink-3">{projects.data.length} in total</span> : null}
+        <Link href="/workspaces" className="ml-auto inline-flex items-center gap-1 text-body font-medium text-signal-text hover:underline">
           All workspaces <ArrowRight size={12} weight="bold" />
         </Link>
       </div>
@@ -86,7 +83,7 @@ function Recent({ projects, recent }: { projects: ReturnType<typeof useProjects>
         <ul className="m-0 list-none p-0" aria-busy="true" aria-label="Loading workspaces">
           {[0, 1, 2].map((i) => (
             <li key={i} className="flex h-16 items-center gap-4 border-b border-line px-4 last:border-b-0">
-              <div className="h-4 w-1/2 animate-pulse rounded-[4px] bg-surface-3" />
+              <div className="h-4 w-1/2 animate-pulse rounded-ctl bg-surface-3" />
               <div className="ml-auto h-2 w-24 animate-pulse rounded-full bg-surface-2" />
             </li>
           ))}
@@ -116,15 +113,15 @@ function Recent({ projects, recent }: { projects: ReturnType<typeof useProjects>
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-ink">{p.name}</span>
-                    <span className="block truncate text-[13px] text-ink-3">
+                    <span className="block truncate text-body text-ink-3">
                       {recipeTitle(p.spec?.recipe)} · {p.description}
                     </span>
                   </span>
                   <span className="hidden sm:block">
                     <Progress step={step} failed={p.status === "failed"} />
-                    <span className="mt-1 block text-[12px] text-ink-3">{STATUS_WORDS[p.status] ?? p.status}</span>
+                    <span className="mt-1 block text-caption text-ink-3">{STATUS_WORDS[p.status] ?? p.status}</span>
                   </span>
-                  <span className="flex items-center justify-end gap-2 text-[12px] text-ink-3">
+                  <span className="flex items-center justify-end gap-2 text-caption text-ink-3">
                     <Time iso={p.updated_at} />
                     <ArrowRight size={14} className="nudge text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
                   </span>
@@ -173,14 +170,14 @@ function ThisComputer() {
   return (
     <section className="panel min-w-0" aria-labelledby="machine-title">
       <div className="flex h-12 items-center border-b border-line px-4">
-        <h2 id="machine-title" className="text-[14px] font-semibold">
+        <h2 id="machine-title" className="text-body font-semibold">
           This computer
         </h2>
-        <Link href="/settings" className="ml-auto text-[13px] font-medium text-signal-text hover:underline">
+        <Link href="/settings" className="ml-auto text-body font-medium text-signal-text hover:underline">
           Settings
         </Link>
       </div>
-      <dl className="spec-list px-4 text-[13px]">
+      <dl className="spec-list px-4 text-body">
         <dt>Chips you can build</dt>
         <dd>
           {doctor.isPending ? (
@@ -208,11 +205,11 @@ function ThisComputer() {
         <dt>Chooser</dt>
         <dd>{chooser ?? <Skeleton />}</dd>
         <dt>Catalog</dt>
-        <dd>{catalog.data ? <span className="font-mono text-[12px]">{catalog.data.info.version}</span> : <Skeleton />}</dd>
+        <dd>{catalog.data ? <span className="font-mono text-caption">{catalog.data.info.version}</span> : <Skeleton />}</dd>
       </dl>
       {ready === 0 && !doctor.isPending ? (
-        <p className="border-t border-line px-4 py-3 text-[13px] text-ink-2">
-          Run <code className="rounded-[4px] bg-surface-2 px-1">tinyml doctor</code> to see which compilers and emulators to install.
+        <p className="border-t border-line px-4 py-3 text-body text-ink-2">
+          Run <code className="rounded-ctl bg-surface-2 px-1">tinyml doctor</code> to see which compilers and emulators to install.
         </p>
       ) : null}
     </section>
@@ -220,5 +217,5 @@ function ThisComputer() {
 }
 
 function Skeleton() {
-  return <span className="inline-block h-3 w-20 animate-pulse rounded-[4px] bg-surface-3 align-middle" aria-hidden />;
+  return <span className="inline-block h-3 w-20 animate-pulse rounded-ctl bg-surface-3 align-middle" aria-hidden />;
 }

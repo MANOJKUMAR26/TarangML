@@ -119,13 +119,13 @@ export function Console() {
           type="button"
           onClick={() => panel.setConsoleOpen(!open)}
           aria-expanded={open}
-          className="flex items-center gap-2 rounded px-1 text-[13px] font-medium text-ink-2 hover:text-ink"
+          className="flex items-center gap-2 rounded-ctl px-1 text-body font-medium text-ink-2 hover:text-ink"
         >
           <TerminalWindow size={15} />
           Output
         </button>
         {job ? (
-          <span className="flex min-w-0 items-center gap-2 text-[13px]">
+          <span className="flex min-w-0 items-center gap-2 text-body">
             <span className="text-ink-3">·</span>
             <span className="truncate">{JOB_TITLES[job.kind] ?? job.kind}</span>
             <AnimatePresence mode="popLayout" initial={false}>
@@ -142,7 +142,7 @@ export function Console() {
             <span className="hidden text-ink-3 sm:inline">{live ? "" : <Time iso={job.updated_at} />}</span>
           </span>
         ) : (
-          <span className="text-[13px] text-ink-3">No runs yet</span>
+          <span className="text-body text-ink-3">No runs yet</span>
         )}
         <span className="ml-auto flex items-center gap-1">
           {open && job && (job.status === "queued" || job.status === "running") ? (
@@ -184,12 +184,12 @@ export function Console() {
               const el = e.currentTarget;
               pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
             }}
-            className="min-h-0 grow overflow-y-auto border-t border-line px-3 py-2 font-mono text-[12px] leading-[1.7] [overflow-anchor:none]"
+            className="min-h-0 grow overflow-y-auto border-t border-line px-3 py-2 font-mono text-caption leading-[1.7] [overflow-anchor:none]"
             role="log"
             aria-live="polite"
           >
             {!job ? (
-              <p className="font-sans text-[13px] text-ink-3">Runs from the Model, Silicon and Deploy labs stream their output here.</p>
+              <p className="font-sans text-body text-ink-3">Runs from the Model, Silicon and Deploy labs stream their output here.</p>
             ) : (
               <LogLines job={job} lines={lines} live={live} />
             )}
@@ -236,7 +236,7 @@ export function LogLines({ job, lines, live, query = "" }: { job: Job; lines: Li
           );
         })}
       </AnimatePresence>
-      {q && !shown.length ? <li className="font-sans text-[13px] text-ink-3">No line contains “{query}”.</li> : null}
+      {q && !shown.length ? <li className="font-sans text-body text-ink-3">No line contains “{query}”.</li> : null}
       {job.status === "failed" && job.error ? <li className="mt-1 text-block">{job.error}</li> : null}
     </ol>
   );
@@ -249,7 +249,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
   for (let i = lower.indexOf(q); i >= 0; i = lower.indexOf(q, at)) {
     parts.push(
       text.slice(at, i),
-      <mark key={i} className="rounded-[2px] bg-signal-wash text-signal-text">
+      <mark key={i} className="rounded-ctl bg-signal-wash text-signal-text">
         {text.slice(i, i + q.length)}
       </mark>,
     );

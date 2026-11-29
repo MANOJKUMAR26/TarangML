@@ -137,7 +137,7 @@ function Upload({
         upload(e.dataTransfer.files);
       }}
       className={cx(
-        "group relative flex cursor-pointer flex-col items-center gap-2 rounded-[8px] px-6 text-center transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
+        "group relative flex cursor-pointer flex-col items-center gap-2 rounded-box px-6 text-center transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
         hasData ? "py-5" : "py-14",
         over ? "bg-signal-wash" : "bg-surface hover:bg-surface-2",
       )}
@@ -162,7 +162,7 @@ function Upload({
         <UploadSimple size={24} />
       </motion.span>
       <span className="relative font-semibold">{hasData ? "Replace the dataset" : "Drop CSV files or browse"}</span>
-      <span className="relative text-[13px] text-ink-2">
+      <span className="relative text-body text-ink-2">
         {hasData ? "Drop CSV files here or browse." : "One CSV per recording, or one file with a recording column."}
       </span>
       <input type="file" accept=".csv" multiple className="sr-only" disabled={!!busy} onChange={(e) => upload(e.target.files)} />
@@ -210,8 +210,8 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
         <div className="grid grid-cols-1 gap-4 @[880px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <section className="panel min-w-0 self-start">
             <div className="flex items-baseline gap-3 border-b border-line px-4 py-3">
-              <h2 className="text-[14px] font-semibold">Samples</h2>
-              <span className="text-[13px] text-ink-3">two seconds of each label</span>
+              <h2 className="text-body font-semibold">Samples</h2>
+              <span className="text-body text-ink-3">two seconds of each label</span>
             </div>
             {samples.length ? (
               <div className="@container overflow-x-auto">
@@ -238,12 +238,7 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
                           className={cx("cursor-pointer", on ? "bg-signal-wash" : "hover:bg-surface-2")}
                         >
                           <td>
-                            <button
-                              type="button"
-                              className="text-left font-mono text-[13px]"
-                              onClick={() => setPicked(i)}
-                              aria-pressed={on}
-                            >
+                            <button type="button" className="text-left font-mono text-body" onClick={() => setPicked(i)} aria-pressed={on}>
                               {sm.label}.{sm.recording}
                             </button>
                           </td>
@@ -261,7 +256,7 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
                 </table>
               </div>
             ) : (
-              <p className="px-4 py-5 text-[13px] text-ink-3">A preview appears after the files are read.</p>
+              <p className="px-4 py-5 text-body text-ink-3">A preview appears after the files are read.</p>
             )}
             <LabelTime />
           </section>
@@ -288,7 +283,7 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
                   })}
                 </ul>
               ) : (
-                <p className="panel flex items-center gap-2 px-4 py-3 text-[13px]">
+                <p className="panel flex items-center gap-2 px-4 py-3 text-body">
                   <LevelIcon level="ok" /> No problems. Steady sample rate, no gaps, enough data for each label.
                 </p>
               )}
@@ -336,7 +331,7 @@ function ColumnRoles() {
                   <td className="font-medium">{c.name}</td>
                   <td>
                     <select
-                      className="field-input !min-h-8 !w-auto !py-1 text-[13px]"
+                      className="field-input !min-h-8 !w-auto !py-1 text-body"
                       aria-label={`What column ${c.name} is`}
                       value={roles[c.name]}
                       onChange={(e) => setRoles({ ...roles, [c.name]: e.target.value })}
@@ -351,7 +346,7 @@ function ColumnRoles() {
                   <td className="text-ink-3">{c.dtype}</td>
                   <td className="num">{c.min != null ? num(c.min, 3) : "–"}</td>
                   <td className="num">{c.max != null ? num(c.max, 3) : "–"}</td>
-                  <td className="max-w-[220px] truncate font-mono text-[12px] text-ink-3">{c.sample.join(", ")}</td>
+                  <td className="max-w-[220px] truncate font-mono text-caption text-ink-3">{c.sample.join(", ")}</td>
                 </tr>
               ))}
             </tbody>
@@ -360,7 +355,7 @@ function ColumnRoles() {
         <div className="flex flex-wrap items-end gap-3 border-t border-line px-4 py-3">
           {ws.data.project.spec?.task === "anomaly" && labels.length ? (
             <label className="block min-w-[220px]">
-              <span className="mb-1 block text-[13px] font-medium">Which label means normal operation?</span>
+              <span className="mb-1 block text-body font-medium">Which label means normal operation?</span>
               <select className="field-input" value={normal} onChange={(e) => setNormal(e.target.value)}>
                 {labels.map((l) => (
                   <option key={l}>{l}</option>
@@ -409,8 +404,8 @@ function SignalPanel({ sample }: { sample: Preview["samples"][number] }) {
     >
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 grow">
-          <div className="text-[12px] font-medium text-ink-3">Signal</div>
-          <h2 className="truncate font-mono text-[14px] font-medium">{name}</h2>
+          <div className="text-caption font-medium text-ink-3">Signal</div>
+          <h2 className="truncate font-mono text-body font-medium">{name}</h2>
         </div>
         <Segmented
           label="Show"
@@ -440,7 +435,7 @@ function LabelTime() {
   const time = (s: number) => (s >= 90 ? `${num(s / 60, 1)} min` : `${num(s)} s`);
   return (
     <div className="border-t border-line px-2 py-3">
-      <h3 className="mb-1 px-2 text-[13px] font-semibold">Time per label</h3>
+      <h3 className="mb-1 px-2 text-body font-semibold">Time per label</h3>
       <BarList
         label="Recorded time per label"
         items={secs.map(([label, s]) => ({

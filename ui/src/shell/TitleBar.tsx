@@ -72,18 +72,18 @@ function RunStatus({ job }: { job: Job }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: DURATION.base, ease: EASE_OUT }}
-      className="flex h-8 min-w-0 items-center gap-2 rounded-[8px] border border-line bg-pane pl-3 pr-1"
+      className="flex h-8 min-w-0 items-center gap-2 rounded-box border border-line bg-pane pl-3 pr-1"
     >
       {paused ? <Pause size={12} weight="fill" className="flex-none text-warn" /> : <span className="spinner !h-3 !w-3 !border-[1.5px]" />}
       <Link
         href={viewPath(ws.pid, "runs")}
-        className="hidden min-w-0 max-w-[260px] truncate text-left text-[13px] md:block"
+        className="hidden min-w-0 max-w-[260px] truncate text-left text-body md:block"
         title="Open in Runs"
       >
         <span className="font-medium">{JOB_TITLES[job.kind] ?? job.kind}</span>
         <span className="text-ink-3"> · {job.status === "paused" ? "Paused" : job.step || "Starting"}</span>
       </Link>
-      <span className="flex-none font-mono text-[12px] text-ink-3">{elapsed}</span>
+      <span className="flex-none font-mono text-caption text-ink-3">{elapsed}</span>
       {job.status === "queued" || job.status === "running" ? (
         <Hint label="Pause after the current step">
           <button type="button" className="icon-btn !h-6 !w-6" aria-label="Pause" onClick={() => go("pause")} disabled={action.busy}>
@@ -138,7 +138,7 @@ function Inbox() {
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                   transition={SPRING}
-                  className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-medium tabular-nums text-on-primary"
+                  className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-caption font-medium tabular-nums text-on-primary"
                 >
                   {count}
                 </motion.span>
@@ -151,14 +151,14 @@ function Inbox() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="anim-popover z-50 w-[min(360px,calc(100vw-24px))] rounded-[12px] border border-line bg-pane shadow-float"
+          className="anim-popover z-50 w-[min(360px,calc(100vw-24px))] rounded-box border border-line bg-pane shadow-float"
         >
           <div className="flex items-center border-b border-line px-4 py-2">
-            <span className="text-[13px] font-semibold">Inbox</span>
-            <span className="ml-auto text-[12px] text-ink-3">{count ? `${count} waiting` : "Nothing waiting"}</span>
+            <span className="text-body font-semibold">Inbox</span>
+            <span className="ml-auto text-caption text-ink-3">{count ? `${count} waiting` : "Nothing waiting"}</span>
           </div>
           {count === 0 ? (
-            <div className="flex items-center gap-2 px-4 py-5 text-[13px] text-ink-2">
+            <div className="flex items-center gap-2 px-4 py-5 text-body text-ink-2">
               <CheckCircle size={16} className="text-ok" /> Every review is approved and every setting confirmed.
             </div>
           ) : (
@@ -171,12 +171,12 @@ function Inbox() {
                       panel.selectJob(failed.id);
                       setOpen(false);
                     }}
-                    className="flex gap-2 rounded-[8px] px-3 py-2 hover:bg-surface-2"
+                    className="flex gap-2 rounded-box px-3 py-2 hover:bg-surface-2"
                   >
                     <WarningCircle size={16} className="mt-0.5 flex-none text-block" />
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-medium">{JOB_TITLES[failed.kind] ?? failed.kind} failed</span>
-                      <span className="block truncate text-[12px] text-ink-3">{failed.error ?? "Open the run to read its log"}</span>
+                      <span className="block text-body font-medium">{JOB_TITLES[failed.kind] ?? failed.kind} failed</span>
+                      <span className="block truncate text-caption text-ink-3">{failed.error ?? "Open the run to read its log"}</span>
                     </span>
                   </Link>
                 </li>
@@ -189,12 +189,12 @@ function Inbox() {
                       panel.showReview(r.stage);
                       setOpen(false);
                     }}
-                    className="flex w-full gap-2 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2"
+                    className="flex w-full gap-2 rounded-box px-3 py-2 text-left hover:bg-surface-2"
                   >
                     <span className="mt-2 h-2 w-2 flex-none rounded-full bg-warn" aria-hidden />
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-medium">{r.title}</span>
-                      <span className="block text-[12px] text-ink-3">
+                      <span className="block text-body font-medium">{r.title}</span>
+                      <span className="block text-caption text-ink-3">
                         {r.status === "changes_requested" ? "Changes requested" : "Waiting for your review"}
                       </span>
                     </span>
@@ -209,14 +209,14 @@ function Inbox() {
                       panel.setOpen(true);
                       setOpen(false);
                     }}
-                    className="flex w-full gap-2 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2"
+                    className="flex w-full gap-2 rounded-box px-3 py-2 text-left hover:bg-surface-2"
                   >
                     <span className="mt-2 h-2 w-2 flex-none rounded-full bg-ink-3" aria-hidden />
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-medium">
+                      <span className="block text-body font-medium">
                         {d.pending_decisions.length} unconfirmed {d.pending_decisions.length === 1 ? "setting" : "settings"}
                       </span>
-                      <span className="block text-[12px] text-ink-3">The platform picked a value it is not sure of</span>
+                      <span className="block text-caption text-ink-3">The platform picked a value it is not sure of</span>
                     </span>
                   </button>
                 </li>
@@ -245,7 +245,7 @@ function TargetButton() {
   return (
     <Link
       href={viewPath(ws.pid, "targets")}
-      className="hidden h-8 min-w-0 max-w-[220px] items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] hover:border-line-strong md:flex"
+      className="hidden h-8 min-w-0 max-w-[220px] items-center gap-2 rounded-box border border-line bg-surface px-3 text-body hover:border-line-strong md:flex"
       title="Open Targets"
     >
       <Cpu size={14} className="flex-none text-ink-3" />
@@ -278,13 +278,13 @@ export function TitleBar() {
         )
       ) : null}
       {!ws || !wide || !panel.railOpen ? (
-        <Link href="/home" className="flex flex-none items-center gap-2 rounded-[6px] px-1 py-1" aria-label="TarangML home">
+        <Link href="/home" className="flex flex-none items-center gap-2 rounded-ctl px-1 py-1" aria-label="TarangML home">
           <Mark />
           <Wordmark className={cx(ws && "hidden sm:inline")} />
         </Link>
       ) : null}
       {ws ? (
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px]">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-body">
           <Link href="/workspaces" className="hidden flex-none text-ink-3 hover:text-ink md:block">
             Workspaces
           </Link>
@@ -301,12 +301,12 @@ export function TitleBar() {
         <button
           type="button"
           onClick={() => panel.setPalette(true)}
-          className="hidden h-8 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink-3 hover:border-line-strong hover:text-ink xl:flex"
+          className="hidden h-8 items-center gap-2 rounded-box border border-line bg-surface px-3 text-body text-ink-3 hover:border-line-strong hover:text-ink xl:flex"
           aria-label="Search and run commands"
         >
           <MagnifyingGlass size={14} />
           Search or run
-          <kbd className="kbd !text-[11px]">⌘K</kbd>
+          <kbd className="kbd !text-caption">⌘K</kbd>
         </button>
         <button type="button" className="icon-btn xl:hidden" aria-label="Search and run commands" onClick={() => panel.setPalette(true)}>
           <MagnifyingGlass size={17} />
@@ -372,7 +372,7 @@ export function TitleBar() {
 /** "Tarang" is Sanskrit for wave; the name is set with ML in the accent weight. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cx("text-[14px] font-semibold tracking-[-0.01em]", className)}>
+    <span className={cx("text-body font-semibold tracking-[-0.01em]", className)}>
       Tarang<span className="text-signal-text">ML</span>
     </span>
   );
@@ -443,12 +443,12 @@ export function Switcher({
                   type="button"
                   onClick={() => onPick(p.id)}
                   className={cx(
-                    "flex w-full flex-col gap-1 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2",
+                    "flex w-full flex-col gap-1 rounded-box px-3 py-2 text-left hover:bg-surface-2",
                     p.id === currentPid && "bg-surface-2",
                   )}
                 >
-                  <span className="line-clamp-1 text-[14px] font-medium">{p.name}</span>
-                  <span className="text-[12px] text-ink-3">
+                  <span className="line-clamp-1 text-body font-medium">{p.name}</span>
+                  <span className="text-caption text-ink-3">
                     {[recipeTitle(p.spec?.recipe), STATUS_WORDS[p.status] ?? p.status, `updated ${relativeTime(p.updated_at)}`]
                       .filter(Boolean)
                       .join(" · ")}

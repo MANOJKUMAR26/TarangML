@@ -26,7 +26,7 @@ function useNextStep() {
 /** Before there is any data, four empty cards say nothing; one line says where you are and what is next. */
 function StartStrip({ done, text }: { done: number; text?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body">
       <span className="flex w-40 gap-1" role="img" aria-label={`${done} of 6 steps done`}>
         {Array.from({ length: 6 }, (_, i) => (
           <span key={i} className={cx("h-1 grow rounded-full", i < done ? "bg-signal" : "bg-surface-3")} />
@@ -125,10 +125,10 @@ export function Dashboard() {
 
       <section aria-labelledby="pipeline-title" className="mb-6">
         <div className="mb-3 flex items-baseline gap-3">
-          <h2 id="pipeline-title" className="text-[14px] font-semibold">
+          <h2 id="pipeline-title" className="text-body font-semibold">
             Pipeline
           </h2>
-          <Link href={viewPath(ws.pid, "design")} className="text-[13px] font-medium text-signal-text hover:underline">
+          <Link href={viewPath(ws.pid, "design")} className="text-body font-medium text-signal-text hover:underline">
             Open pipeline design
           </Link>
         </div>
@@ -138,8 +138,8 @@ export function Dashboard() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="panel min-w-0">
           <div className="flex items-center border-b border-line px-4 py-3">
-            <h2 className="text-[14px] font-semibold">Recent runs</h2>
-            <Link href={viewPath(ws.pid, "runs")} className="ml-auto text-[13px] font-medium text-signal-text hover:underline">
+            <h2 className="text-body font-semibold">Recent runs</h2>
+            <Link href={viewPath(ws.pid, "runs")} className="ml-auto text-body font-medium text-signal-text hover:underline">
               View all
             </Link>
           </div>
@@ -152,7 +152,7 @@ export function Dashboard() {
                     <Link
                       href={viewPath(ws.pid, "runs")}
                       onClick={() => panel.selectJob(j.id)}
-                      className="flex items-center gap-3 px-4 py-2 text-[13px] hover:bg-surface-2"
+                      className="flex items-center gap-3 px-4 py-2 text-body hover:bg-surface-2"
                     >
                       {live ? (
                         <span className="spinner !h-3 !w-3" />
@@ -166,7 +166,7 @@ export function Dashboard() {
                       )}
                       <span className="font-medium">{JOB_TITLES[j.kind] ?? j.kind}</span>
                       <span className="min-w-0 grow truncate text-ink-3">{j.params?.chip_id ? ws.chipName(j.params.chip_id) : j.step}</span>
-                      <span className="flex-none text-[12px] text-ink-3">
+                      <span className="flex-none text-caption text-ink-3">
                         <Time iso={j.updated_at} />
                       </span>
                     </Link>
@@ -175,13 +175,13 @@ export function Dashboard() {
               })}
             </ul>
           ) : (
-            <p className="px-4 py-4 text-[13px] text-ink-3">No runs yet. Training, benchmarks and builds appear here with their output.</p>
+            <p className="px-4 py-4 text-body text-ink-3">No runs yet. Training, benchmarks and builds appear here with their output.</p>
           )}
         </section>
 
         <section className="panel min-w-0">
-          <h2 className="border-b border-line px-4 py-3 text-[14px] font-semibold">Project info</h2>
-          <dl className="spec-list px-4 py-1 text-[13px]">
+          <h2 className="border-b border-line px-4 py-3 text-body font-semibold">Project info</h2>
+          <dl className="spec-list px-4 py-1 text-body">
             <dt>Use case</dt>
             <dd>{recipe?.title ?? "–"}</dd>
             {spec ? (
@@ -202,7 +202,7 @@ export function Dashboard() {
             </dd>
           </dl>
           {d.reviews.some((r) => r.status !== "approved") ? (
-            <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-[13px]">
+            <div className="flex items-center gap-2 border-t border-line px-4 py-3 text-body">
               <Status tone="warn">{plural(d.reviews.filter((r) => r.status !== "approved").length, "review")} waiting</Status>
               <button type="button" className="text-signal-text hover:underline" onClick={() => panel.setOpen(true)}>
                 Open the assistant

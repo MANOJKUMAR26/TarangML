@@ -101,18 +101,18 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
     const current = ws.view === slug;
     const end =
       slug === "dashboard" ? (
-        <span className="font-mono text-[11px] text-ink-3">
+        <span className="font-mono text-caption text-ink-3">
           {done}/{STEPS.length}
         </span>
       ) : slug === "runs" ? (
         d.active_job ? (
           <StateMark live />
         ) : d.jobs.length ? (
-          <span className={cx("font-mono text-[11px]", d.jobs[0].status === "failed" ? "text-block" : "text-ink-3")}>{d.jobs.length}</span>
+          <span className={cx("font-mono text-caption", d.jobs[0].status === "failed" ? "text-block" : "text-ink-3")}>{d.jobs.length}</span>
         ) : null
       ) : slug === "decisions" ? (
         d.pending_decisions.length ? (
-          <span className="rounded-full bg-signal-wash px-2 text-[11px] font-medium tabular-nums text-signal-text">
+          <span className="rounded-full bg-signal-wash px-2 text-caption font-medium tabular-nums text-signal-text">
             {d.pending_decisions.length}
           </span>
         ) : null
@@ -126,14 +126,14 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
         <StateMark {...st} />
       );
     const cls = cx(
-      "relative flex h-9 items-center gap-3 rounded-[8px] pl-3 pr-3 text-[14px]",
-      child && "ml-[34px] h-8 pl-3 text-[13px]",
+      "relative flex h-9 items-center gap-3 rounded-box pl-3 pr-3 text-body",
+      child && "ml-[34px] h-8 pl-3 text-body",
       current ? "bg-signal-wash font-medium text-signal-text" : st.locked ? "text-ink-3" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
     );
     const lead = n ? (
       <span
         className={cx(
-          "relative z-[1] grid h-[22px] w-[22px] flex-none place-items-center rounded-full border font-mono text-[11px] font-semibold",
+          "relative z-[1] grid h-[22px] w-[22px] flex-none place-items-center rounded-full border font-mono text-caption font-semibold",
           st.done
             ? "border-ok bg-ok text-on-ink"
             : current
@@ -201,7 +201,7 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
   return (
     <>
       <div className="flex h-14 flex-none items-center gap-2 px-4">
-        <Link href="/home" onClick={onNavigate} className="flex items-center gap-2 rounded-[6px]" aria-label="TarangML home">
+        <Link href="/home" onClick={onNavigate} className="flex items-center gap-2 rounded-ctl" aria-label="TarangML home">
           <Mark />
           <Wordmark />
         </Link>
@@ -218,15 +218,15 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
         <button
           type="button"
           onClick={switcher.open}
-          className="flex w-full items-center gap-2 rounded-[8px] border border-line bg-surface-2 px-3 py-2 text-left hover:border-line-strong"
+          className="flex w-full items-center gap-2 rounded-box border border-line bg-surface-2 px-3 py-2 text-left hover:border-line-strong"
           aria-label={`Workspace: ${d.project.name}. Switch workspace`}
         >
-          <span className="grid h-8 w-8 flex-none place-items-center rounded-[6px] bg-band font-mono text-[11px] font-semibold text-band-ink">
+          <span className="grid h-8 w-8 flex-none place-items-center rounded-ctl bg-band font-mono text-caption font-semibold text-band-ink">
             {initials(d.project.name)}
           </span>
           <span className="min-w-0 grow">
-            <span className="block truncate text-[13px] font-medium leading-tight">{d.project.name}</span>
-            <span className="block text-[12px] leading-tight text-ink-3">{STATUS_WORDS[d.project.status] ?? d.project.status}</span>
+            <span className="block truncate text-body font-medium leading-tight">{d.project.name}</span>
+            <span className="block text-caption leading-tight text-ink-3">{STATUS_WORDS[d.project.status] ?? d.project.status}</span>
           </span>
           <CaretUpDown size={14} className="flex-none text-ink-3" />
         </button>
@@ -235,7 +235,7 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
       <div className="min-h-0 grow overflow-y-auto px-3 pb-3">
         <ul className="space-y-1 pl-2">{flow.map((n) => item(n.slug, n.title))}</ul>
         <div className="mx-2 my-3 border-t border-line" />
-        <div className="mb-1 px-3 text-[12px] font-medium text-ink-3">History</div>
+        <div className="mb-1 px-3 text-caption font-medium text-ink-3">History</div>
         <ul className="space-y-1 pl-2">{NAV.filter((n) => n.group === "history").map((n) => item(n.slug, n.title))}</ul>
       </div>
 
@@ -255,7 +255,7 @@ function EngineFooter() {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="flex flex-none items-center gap-2 border-t border-line px-4 py-3">
-      <Link href="/settings" className="min-w-0 grow rounded-[6px] text-[12px] leading-snug" title="Open settings">
+      <Link href="/settings" className="min-w-0 grow rounded-ctl text-caption leading-snug" title="Open settings">
         <span className="block truncate text-ink-2">
           Assistant ·{" "}
           <span className="text-ink">

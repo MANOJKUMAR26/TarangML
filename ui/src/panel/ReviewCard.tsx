@@ -34,7 +34,7 @@ export function ReviewCard({ card, onAsk }: { card: Card; onAsk: (question: stri
     >
       <div className="px-4 pb-3 pt-4">
         <div className="flex items-center gap-2">
-          <h3 className="grow text-[14px] font-semibold">{card.title}</h3>
+          <h3 className="grow text-body font-semibold">{card.title}</h3>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={card.status}
@@ -50,14 +50,14 @@ export function ReviewCard({ card, onAsk }: { card: Card; onAsk: (question: stri
             </motion.span>
           </AnimatePresence>
         </div>
-        <p className="mt-2 text-[14px] leading-snug">{card.headline}</p>
+        <p className="mt-2 text-body leading-snug">{card.headline}</p>
 
         {card.facts.length ? (
-          <dl className="mt-3 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 text-[13px]">
+          <dl className="mt-3 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-4 text-body">
             {card.facts.map((f) => (
               <div key={f.label} className="contents">
                 <dt className="border-t border-dashed border-line py-2 text-ink-3">{f.label}</dt>
-                <dd className="m-0 min-w-0 border-t border-dashed border-line py-2 font-mono text-[12px] [overflow-wrap:anywhere]">
+                <dd className="m-0 min-w-0 border-t border-dashed border-line py-2 font-mono text-caption [overflow-wrap:anywhere]">
                   {f.value}
                   {f.tag ? <Prov tag={f.tag} /> : null}
                 </dd>
@@ -69,7 +69,7 @@ export function ReviewCard({ card, onAsk }: { card: Card; onAsk: (question: stri
         {card.checks.length ? (
           <ul className="mt-3 space-y-2">
             {card.checks.map((c, i) => (
-              <li key={i} className="flex gap-2 text-[13px] leading-snug text-ink-2">
+              <li key={i} className="flex gap-2 text-body leading-snug text-ink-2">
                 <span className="mt-px">
                   <LevelIcon level={c.level} size={14} />
                 </span>
@@ -80,20 +80,20 @@ export function ReviewCard({ card, onAsk }: { card: Card; onAsk: (question: stri
         ) : null}
 
         {card.note ? (
-          <p className="mt-3 rounded-[6px] bg-surface-2 px-3 py-2 text-[13px]">
+          <p className="mt-3 rounded-ctl bg-surface-2 px-3 py-2 text-body">
             <span className="font-medium">Your note:</span> {card.note}
           </p>
         ) : null}
 
         {noting ? (
           <div className="mt-3 space-y-2">
-            <label className="block text-[13px] font-medium" htmlFor={`note-${card.stage}`}>
+            <label className="block text-body font-medium" htmlFor={`note-${card.stage}`}>
               What should change?
             </label>
             <textarea
               id={`note-${card.stage}`}
               autoFocus
-              className="field-input min-h-[72px] text-[13px]"
+              className="field-input min-h-[72px] text-body"
               placeholder="Kept in the review log with this stage"
               value={note}
               onChange={(e) => setNote(e.target.value)}

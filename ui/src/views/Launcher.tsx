@@ -59,13 +59,13 @@ export function Launcher() {
       ) : (
         <section className="panel overflow-hidden">
           <div className="flex items-center gap-3 border-b border-line px-4 py-2">
-            <span className="text-[13px] font-semibold">Recent</span>
-            <span className="text-[12px] text-ink-3">{projects.data.length} workspaces</span>
+            <span className="text-body font-semibold">Recent</span>
+            <span className="text-caption text-ink-3">{projects.data.length} workspaces</span>
             <label className="relative ml-auto w-[min(260px,50%)]">
               <span className="sr-only">Search workspaces</span>
               <MagnifyingGlass size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
               <input
-                className="field-input !min-h-8 !py-1 pl-7 text-[13px]"
+                className="field-input !min-h-8 !py-1 pl-7 text-body"
                 placeholder="Search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -96,7 +96,7 @@ export function Launcher() {
                         <Link href={viewPath(p.id, "dashboard")} className="line-clamp-1 font-medium hover:underline">
                           {p.description}
                         </Link>
-                        <div className="font-mono text-[12px] tabular-nums text-ink-3">{p.id}</div>
+                        <div className="font-mono text-caption tabular-nums text-ink-3">{p.id}</div>
                       </td>
                       <td className="whitespace-nowrap text-ink-2">{recipeTitle(p.spec?.recipe)}</td>
                       <td className="whitespace-nowrap text-ink-2">{STATUS_WORDS[p.status] ?? p.status}</td>
@@ -109,7 +109,7 @@ export function Launcher() {
               </table>
             </div>
           ) : (
-            <p className="px-4 py-6 text-[13px] text-ink-2">Nothing matches “{query}”.</p>
+            <p className="px-4 py-6 text-body text-ink-2">Nothing matches “{query}”.</p>
           )}
         </section>
       )}

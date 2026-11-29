@@ -66,14 +66,14 @@ export function Decisions({ pid: given = null, embedded = false }: { pid?: strin
               {rows.data.map((r) => (
                 <tr key={r.id} className={cx(!r.final_choice && "bg-warn-wash/60")}>
                   <td>{r.decision_type.replaceAll("_", " ")}</td>
-                  <td className="font-mono text-[12px]">{r.decision_key}</td>
+                  <td className="font-mono text-caption">{r.decision_key}</td>
                   <td>{r.answer}</td>
                   <td className="num">{pct(r.confidence)}</td>
                   <td>{SOURCE_LABEL[r.source] ?? r.source}</td>
                   <td>
                     <select
                       aria-label={`Final choice for ${r.decision_type.replaceAll("_", " ")} ${r.decision_key}`}
-                      className="field-input !min-h-8 !w-auto !py-1 text-[13px]"
+                      className="field-input !min-h-8 !w-auto !py-1 text-body"
                       value={r.final_choice ?? ""}
                       onChange={(e) => e.target.value && choose(r, e.target.value)}
                     >
@@ -106,9 +106,9 @@ export function Decisions({ pid: given = null, embedded = false }: { pid?: strin
         {rules.data?.length ? (
           <ul className="panel divide-y divide-line">
             {rules.data.map((r) => (
-              <li key={`${r.decision_type}-${r.decision_key}`} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 text-[14px]">
+              <li key={`${r.decision_type}-${r.decision_key}`} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 text-body">
                 <span>{r.decision_type.replaceAll("_", " ")}</span>
-                <span className="font-mono text-[13px]">{r.decision_key}</span>
+                <span className="font-mono text-body">{r.decision_key}</span>
                 <span className="font-medium">always {r.choice}</span>
                 <span className="ml-auto text-ink-3">{r.support} corrections</span>
               </li>
