@@ -4,22 +4,23 @@ import { cx } from "./ui";
 
 const W = 480;
 const H = 160;
-const GAIN = 44;
+const GAIN = 80;
+const LANE = 30;
 
 function path(values: number[], base: number) {
   const step = W / values.length;
   const twice = values.concat(values);
   return twice
     .map((v, i) => {
-      const y = Math.max(4, Math.min(H - 4, base - v * GAIN));
+      const y = Math.max(base - LANE, Math.min(base + LANE, base - v * GAIN));
       return `${i ? "L" : "M"}${(i * step).toFixed(1)},${y.toFixed(1)}`;
     })
     .join("");
 }
 
 const TRACES = [
-  { name: "X axis", color: "var(--series-1)", d: path(excerpt.x, 52) },
-  { name: "Y axis", color: "var(--series-2)", d: path(excerpt.y, 112) },
+  { name: "X axis", color: "var(--series-1)", d: path(excerpt.x, 48) },
+  { name: "Y axis", color: "var(--series-2)", d: path(excerpt.y, 116) },
 ];
 const PIPE = ["Window", "Features", "Model", "C library"];
 

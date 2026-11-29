@@ -1,118 +1,107 @@
-import {
-  ArrowRight,
-  ChartBar,
-  CheckCircle,
-  Cpu,
-  FileCode,
-  Gauge,
-  Lock,
-  NotePencil,
-  Package,
-  Plus,
-  Question,
-  ShieldCheck,
-  Stairs,
-  Waveform,
-  type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useMotionValueEvent } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
+import excerpt from "../content/pump-excerpt.json";
 import { SignalCard } from "../components/SignalCard";
-import { cx } from "../components/ui";
+import { Prov, cx } from "../components/ui";
+import { VendorLogo } from "../components/VendorLogo";
 import { useCatalog, useProjects } from "../data";
-import { DURATION, EASE_OUT, SPRING } from "../motion";
+import { bytes, num } from "../format";
 import { Mark, Wordmark } from "../shell/TitleBar";
 
-/**
- * The product page at `#/`: what TarangML is, how a workspace works, and one way in ("Try now" opens New
- * workspace). Every count on this page comes from the API; illustrations carry labels, never invented numbers.
- */
+interface ProofNumber {
+  value: number;
+  tag: string;
+  source: string;
+}
+interface Proof {
+  dataset: string;
+  run_date: string;
+  chips: {
+    rank: number;
+    chip_id: string;
+    family: string;
+    vendor: string;
+    vendor_name: string;
+    latency_ms: ProofNumber | null;
+    flash_bytes: ProofNumber | null;
+    ram_bytes: ProofNumber | null;
+    parity: { ok: boolean; matches: number | null; windows: number | null };
+  }[];
+}
+
+const PROOF = Object.values(import.meta.glob<Proof>("../content/proof.json", { eager: true, import: "default" }))[0];
+
+const WRAP = "mx-auto w-full max-w-[1160px] px-6";
+
+function scrollTo(id: string) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+}
+
+function TryNow({ size = "lg" }: { size?: "md" | "lg" }) {
+  return (
+    <Link href="/new" className={cx("btn btn-primary", size === "lg" && "btn-lg")}>
+      Try now
+      <ArrowRight size={16} weight="bold" />
+    </Link>
+  );
+}
+
 export function Landing() {
   const scroller = useRef<HTMLDivElement>(null);
   return (
-    <div ref={scroller} className="min-h-0 grow overflow-y-auto bg-surface" id="main">
+    <div ref={scroller} id="main" className="min-h-0 grow overflow-y-auto bg-paper">
       <Nav scroller={scroller} />
-      <Hero />
-      <Makers />
-      <Problem />
-      <Tour />
-      <Features />
-      <Faq />
-      <FinalCta />
+      <main>
+        <Hero />
+        <HowItWorks />
+        {PROOF ? <ProofRun proof={PROOF} /> : null}
+        <Questions />
+        <Close />
+      </main>
       <Footer />
     </div>
   );
 }
 
-const WRAP = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
-
-function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const calm = useReducedMotion();
-  return (
-    <motion.div
-      initial={calm ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-64px" }}
-      transition={{ duration: 0.45, ease: EASE_OUT, delay }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
-  return (
-    <Reveal className="max-w-[640px]">
-      <p className="text-[13px] font-medium text-signal-text">{eyebrow}</p>
-      <h2 className="mt-2 text-[32px] font-semibold leading-10 tracking-[-0.02em]">{title}</h2>
-      {text ? <p className="mt-3 text-[16px] leading-6 text-ink-2">{text}</p> : null}
-    </Reveal>
-  );
-}
-
-function TryNow({ size = "lg", label = "Try now" }: { size?: "md" | "lg"; label?: string }) {
-  return (
-    <Link href="/new" className={cx("btn btn-primary", size === "lg" && "btn-lg")}>
-      {label}
-      <ArrowRight size={16} weight="bold" className="nudge" />
-    </Link>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- nav */
-
 function Nav({ scroller }: { scroller: React.RefObject<HTMLDivElement | null> }) {
   const projects = useProjects();
-  const { scrollY } = useScroll({ container: scroller });
   const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8));
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const onScroll = () => setScrolled(box.scrollTop > 8);
+    box.addEventListener("scroll", onScroll, { passive: true });
+    return () => box.removeEventListener("scroll", onScroll);
+  }, [scroller]);
   return (
-    <header
-      className={cx(
-        "sticky top-0 z-30 border-b bg-surface/90 backdrop-blur transition-colors duration-150",
-        scrolled ? "border-line" : "border-transparent",
-      )}
-    >
+    <header className={cx("sticky top-0 z-30 border-b bg-paper", scrolled ? "border-line" : "border-transparent")}>
       <div className={cx(WRAP, "flex h-16 items-center gap-8")}>
-        <Link href="/" className="flex items-center gap-2" aria-label="TarangML">
+        <Link href="/" className="flex items-center gap-2 rounded-ctl" aria-label="TarangML">
           <Mark />
-          <Wordmark className="text-[16px]" />
+          <Wordmark className="text-h3" />
         </Link>
-        <nav aria-label="Sections" className="hidden items-center gap-6 text-[14px] text-ink-2 md:flex">
-          <a href="#how" onClick={go("how")} className="hover:text-ink">
+        <nav aria-label="Sections" className="hidden items-center gap-6 text-body text-ink-2 md:flex">
+          <a
+            href="#how"
+            className="hover:text-ink"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("how");
+            }}
+          >
             How it works
           </a>
-          <a href="#features" onClick={go("features")} className="hover:text-ink">
-            Features
-          </a>
-          <a href="#faq" onClick={go("faq")} className="hover:text-ink">
-            FAQ
+          <a
+            href="#questions"
+            className="hover:text-ink"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("questions");
+            }}
+          >
+            Questions
           </a>
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -128,570 +117,300 @@ function Nav({ scroller }: { scroller: React.RefObject<HTMLDivElement | null> })
   );
 }
 
-/* ---------------------------------------------------------------------------------------------------- hero */
-
 function Hero() {
-  const calm = useReducedMotion();
-  const rise = (i: number) => ({
-    initial: calm ? false : { opacity: 0, y: 12 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5, ease: EASE_OUT, delay: 0.06 * i },
-  });
   return (
-    <section className="relative overflow-hidden border-b border-line">
-      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
-      <div className={cx(WRAP, "relative pb-16 pt-16 text-center sm:pt-24")}>
-        <motion.div
-          {...rise(0)}
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[12px] text-ink-2"
-        >
-          <span className="rounded-full bg-signal-wash px-2 font-medium text-signal-text">Open source</span>
-          Apache-2.0 · runs on your computer
-        </motion.div>
-        <motion.h1
-          {...rise(1)}
-          className="mx-auto mt-6 max-w-[880px] text-[40px] font-semibold leading-[48px] tracking-[-0.03em] text-ink sm:text-[56px] sm:leading-[64px]"
-        >
-          Turn sensor recordings into firmware you can trust
-        </motion.h1>
-        <motion.p {...rise(2)} className="mx-auto mt-6 max-w-[620px] text-[18px] leading-7 text-ink-2">
-          Describe what your device should detect, add a CSV, and get a C library for your microcontroller. Every answer it gives is checked
-          against Python on the chip&apos;s emulator before you download it.
-        </motion.p>
-        <motion.div {...rise(3)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <TryNow />
-          <a
-            href="#how"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById("how")?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="btn btn-lg"
-          >
-            See how it works
-          </a>
-        </motion.div>
-        <motion.p {...rise(4)} className="mt-4 text-[13px] text-ink-3">
-          No ML background needed. Works without any AI assistant.
-        </motion.p>
-
-        <motion.div
-          initial={calm ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.3 }}
-          className="mx-auto mt-14 max-w-[1000px]"
-        >
-          <ProductShot />
-        </motion.div>
+    <section aria-labelledby="hero-title">
+      <div className={cx(WRAP, "pb-16 pt-16 lg:pt-24")}>
+        <h1 id="hero-title" className="text-display font-semibold text-ink">
+          <span className="block">Sensor recordings in.</span>
+          <span className="block">A verified C library out.</span>
+        </h1>
+        <div className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+          <div>
+            <p className="max-w-[40ch] text-lede text-ink-2">
+              Describe what your device should detect and add recordings. TarangML finds the smallest working model and checks it on your
+              chip&apos;s emulator.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-6">
+              <TryNow />
+              <a
+                href="#how"
+                className="text-body font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("how");
+                }}
+              >
+                How it works
+              </a>
+            </div>
+          </div>
+          <SignalCard />
+        </div>
       </div>
+      <BuildsFor />
     </section>
   );
 }
 
-/** A window onto the app: the six steps on the left, the signal on the right. Built from the real components. */
-function ProductShot() {
-  const steps = ["Brief", "Targets", "Data", "Training", "Benchmark", "Deployment"];
-  return (
-    <div className="overflow-hidden rounded-[12px] border border-line bg-surface text-left shadow-float">
-      <div className="flex h-10 items-center gap-2 border-b border-line bg-surface-2 px-4">
-        <span className="h-3 w-3 rounded-full bg-surface-3" />
-        <span className="h-3 w-3 rounded-full bg-surface-3" />
-        <span className="h-3 w-3 rounded-full bg-surface-3" />
-        <span className="mx-auto rounded-[6px] border border-line bg-surface px-3 font-mono text-[11px] leading-6 text-ink-3">
-          127.0.0.1:8765
-        </span>
-      </div>
-      <div className="grid md:grid-cols-[200px_minmax(0,1fr)]">
-        <ol className="m-0 hidden list-none border-r border-line p-3 md:block">
-          {steps.map((s, i) => (
-            <li
-              key={s}
-              className={cx(
-                "flex h-9 items-center gap-2 rounded-[6px] px-2 text-[13px]",
-                i === 2 ? "bg-signal-wash font-medium text-signal-text" : "text-ink-2",
-              )}
-            >
-              {i < 2 ? (
-                <CheckCircle size={16} weight="fill" className="text-ok" aria-hidden />
-              ) : (
-                <span
-                  className={cx(
-                    "grid h-4 w-4 place-items-center rounded-full border text-[10px] leading-none tabular-nums",
-                    i === 2 ? "border-signal" : "border-line-strong",
-                  )}
-                >
-                  {i + 1}
-                </span>
-              )}
-              {s}
-            </li>
-          ))}
-        </ol>
-        <div className="p-4">
-          <SignalCard />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- makers */
-
-function Makers() {
+function BuildsFor() {
   const catalog = useCatalog();
   const vendors = catalog.data?.vendors ?? [];
-  if (!vendors.length) return <div className="h-24 border-b border-line" aria-hidden />;
   return (
-    <section className="border-b border-line bg-paper">
-      <div className={cx(WRAP, "py-8")}>
-        <p className="text-center text-[13px] text-ink-3">
-          Builds and ranks <span className="font-medium tabular-nums text-ink-2">{catalog.data!.chips.length}</span> microcontrollers from{" "}
-          <span className="font-medium tabular-nums text-ink-2">{vendors.length}</span> makers
-        </p>
-        <ul className="m-0 mt-4 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-2 p-0">
+    <div className={cx(WRAP, "pb-16")}>
+      <div className="grid gap-6 border-t border-line pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-12">
+        <span className="text-caption font-medium text-ink-3">Builds for</span>
+        <ul className="m-0 grid min-h-16 list-none grid-cols-2 gap-x-8 gap-y-4 p-0 sm:grid-cols-3">
           {vendors.map((v) => (
-            <li key={v.id} className="text-[15px] font-semibold tracking-[-0.01em] text-ink-3">
-              {v.name}
+            <li key={v.id}>
+              <VendorLogo id={v.id} name={v.name} className="text-body text-ink-2" />
             </li>
           ))}
         </ul>
       </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- problem */
-
-const PAINS: { before: string; after: string }[] = [
-  {
-    before: "Hire an ML engineer to pick features, windows and models.",
-    after: "Write one sentence. Rules are tried first, then small models, until one meets your targets.",
-  },
-  {
-    before: "Port a Python model by hand and hope the C version behaves the same.",
-    after: "The C library is checked window by window against Python on the chip's emulator.",
-  },
-  {
-    before: "Guess which microcontroller has enough memory and speed.",
-    after: "Every chip that fits your limits is built, measured and ranked for you.",
-  },
-];
-
-function Problem() {
-  return (
-    <section className="border-b border-line">
-      <div className={cx(WRAP, "py-24")}>
-        <SectionHead
-          eyebrow="Why TarangML"
-          title="On-device ML without the ML team"
-          text="Sensor products need small models that run on small chips. Getting there usually takes specialists and weeks of porting. TarangML does the parts that can be checked by code."
-        />
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {PAINS.map((p, i) => (
-            <Reveal key={p.before} delay={i * 0.06} className="rounded-[12px] border border-line bg-surface p-6">
-              <p className="text-[13px] text-ink-3 line-through decoration-line-strong">{p.before}</p>
-              <div className="my-4 h-px bg-line" />
-              <p className="flex gap-2 text-[15px] leading-6 text-ink">
-                <CheckCircle size={20} weight="fill" className="mt-0.5 flex-none text-signal" aria-hidden />
-                {p.after}
-              </p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- tour */
-
-const TOUR: { title: string; icon: PhosphorIcon; text: string; get: string; visual: () => ReactNode }[] = [
-  {
-    title: "Brief",
-    icon: NotePencil,
-    text: "Describe the device in plain words. TarangML reads the use case, radio, power source and priority from it, and asks one question if it is unsure.",
-    get: "A specification you can edit",
-    visual: () => (
-      <div className="space-y-3">
-        <Quote>Warn the farmer when the pump bearing starts to fail. Solar powered, alerts over cellular.</Quote>
-        <Chips items={["Use case · pump health", "Task · anomaly", "Radio · cellular", "Power · battery"]} />
-      </div>
-    ),
-  },
-  {
-    title: "Targets",
-    icon: Cpu,
-    text: "Choose a chip maker or let every chip compete. Limits for budget and response time narrow the field before anything is built.",
-    get: "A shortlist of chips that fit",
-    visual: () => <Chips items={["Espressif", "STMicroelectronics", "Nordic Semiconductor", "Raspberry Pi", "NXP", "Any maker"]} />,
-  },
-  {
-    title: "Data",
-    icon: Waveform,
-    text: "Drop CSV recordings. Each column gets a role, labels are found, and problems such as gaps or too little normal data are flagged before training.",
-    get: "A checked dataset",
-    visual: () => (
-      <div className="overflow-hidden rounded-[8px] border border-line">
-        {[
-          ["timestamp", "time"],
-          ["accel_x", "sensor axis"],
-          ["accel_y", "sensor axis"],
-          ["state", "label"],
-          ["trip_id", "recording"],
-        ].map(([col, role]) => (
-          <div key={col} className="flex h-9 items-center justify-between border-b border-line px-3 text-[13px] last:border-b-0">
-            <span className="font-mono text-[12px]">{col}</span>
-            <span className="rounded-[4px] bg-surface-2 px-2 text-[12px] text-ink-2">{role}</span>
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    title: "Training",
-    icon: Gauge,
-    text: "A ladder of methods, simplest first: thresholds and rules, then small trees, then tiny networks. It stops at the first one that meets your targets.",
-    get: "The smallest model that passes",
-    visual: () => (
-      <ol className="m-0 list-none space-y-2 p-0">
-        {[
-          ["Rules and thresholds", "tried"],
-          ["Small decision tree", "meets targets"],
-          ["Tiny neural network", "not needed"],
-        ].map(([name, state], i) => (
-          <li key={name} className="flex h-10 items-center gap-3 rounded-[8px] border border-line px-3 text-[13px]">
-            <Stairs size={16} className="text-ink-3" aria-hidden />
-            <span className="grow">{name}</span>
-            <span className={cx("rounded-[4px] px-2 text-[12px]", i === 1 ? "bg-ok-wash text-ok" : "bg-surface-2 text-ink-3")}>
-              {state}
-            </span>
-          </li>
-        ))}
-      </ol>
-    ),
-  },
-  {
-    title: "Benchmark",
-    icon: ChartBar,
-    text: "Each passing chip gets a real build. Flash, RAM and time per answer are measured on its emulator, then chips are ranked by your priority.",
-    get: "A ranking you can defend",
-    visual: () => (
-      <div className="space-y-2">
-        {["nRF52", "ESP32-S3", "STM32L4"].map((chip, i) => (
-          <div key={chip} className="flex h-10 items-center gap-3 rounded-[8px] border border-line px-3 text-[13px]">
-            <span className="w-5 text-ink-3 tabular-nums">{i + 1}</span>
-            <span className="grow font-medium">{chip}</span>
-            <span className="rounded-[4px] bg-surface-2 px-2 text-[12px] text-ink-2">measured on emulator</span>
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    title: "Deployment",
-    icon: Package,
-    text: "Download a signed package with the C library, its header, the parity vectors and a plain report. It only ships if the parity test passes on the emulator.",
-    get: "A C library with proof attached",
-    visual: () => (
-      <pre className="m-0 rounded-[8px] border border-line bg-surface-2 p-4 font-mono text-[12px] leading-5 text-ink-2">
-        {`tinyml/
-├── include/tinyml_model.h
-├── src/tinyml_model.c
-├── test/golden_vectors.h   parity vectors
-├── report.md               what was measured, and how
-└── manifest.json + .sig    signed contents`}
-      </pre>
-    ),
-  },
-];
-
-function Quote({ children }: { children: ReactNode }) {
-  return <p className="rounded-[8px] border border-line bg-surface-2 p-4 text-[14px] leading-6 text-ink">“{children}”</p>;
-}
-
-function Chips({ items }: { items: string[] }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((t) => (
-        <span key={t} className="rounded-[6px] border border-line bg-surface px-3 py-1 text-[13px] text-ink-2">
-          {t}
-        </span>
-      ))}
     </div>
   );
 }
 
-function Tour() {
-  const calm = useReducedMotion();
-  const [active, setActive] = useState(0);
-  const [held, setHeld] = useState(false);
-  // Moves to the next step every 6 s until the reader takes over; never under reduced motion.
-  useEffect(() => {
-    if (calm || held) return;
-    const t = setTimeout(() => setActive((a) => (a + 1) % TOUR.length), 6000);
-    return () => clearTimeout(t);
-  }, [active, held, calm]);
-  const step = TOUR[active];
-
-  return (
-    <section id="how" className="scroll-mt-16 border-b border-line bg-paper">
-      <div className={cx(WRAP, "py-24")}>
-        <SectionHead
-          eyebrow="How it works"
-          title="Six steps from a sentence to a C library"
-          text="Each step ends with something you can check before you move on. You can stop, change your mind, and go back at any point."
-        />
-        <div
-          className="mt-12 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]"
-          onMouseEnter={() => setHeld(true)}
-          onFocus={() => setHeld(true)}
-        >
-          <div
-            role="tablist"
-            aria-label="Steps"
-            aria-orientation="vertical"
-            className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible"
-          >
-            {TOUR.map((t, i) => {
-              const Icon = t.icon;
-              const on = i === active;
-              return (
-                <button
-                  key={t.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls="tour-panel"
-                  onClick={() => {
-                    setHeld(true);
-                    setActive(i);
-                  }}
-                  className={cx(
-                    "relative flex flex-none items-center gap-3 rounded-[8px] px-4 py-3 text-left",
-                    on ? "text-ink" : "text-ink-2 hover:bg-surface",
-                  )}
-                >
-                  {on ? (
-                    <motion.span
-                      layoutId="tour-active"
-                      transition={SPRING}
-                      className="absolute inset-0 rounded-[8px] border border-line bg-surface"
-                      aria-hidden
-                    />
-                  ) : null}
-                  <span className="relative grid h-8 w-8 flex-none place-items-center rounded-[6px] border border-line bg-surface-2">
-                    <Icon size={16} aria-hidden />
-                  </span>
-                  <span className="relative">
-                    <span className="block text-[12px] tabular-nums text-ink-3">Step {i + 1}</span>
-                    <span className="block font-medium">{t.title}</span>
-                  </span>
-                  {on && !held && !calm ? (
-                    <motion.span
-                      key={active}
-                      className="absolute bottom-0 left-4 right-4 h-[2px] origin-left rounded-full bg-signal"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 6, ease: "linear" }}
-                      aria-hidden
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-          <div id="tour-panel" role="tabpanel" className="min-h-[360px] rounded-[12px] border border-line bg-surface p-6 sm:p-8">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={active}
-                initial={calm ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8, transition: { duration: DURATION.fast } }}
-                transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-                className="grid gap-8 md:grid-cols-2"
-              >
-                <div>
-                  <h3 className="text-[20px] font-semibold leading-7">{step.title}</h3>
-                  <p className="mt-3 text-[15px] leading-6 text-ink-2">{step.text}</p>
-                  <p className="mt-6 inline-flex items-center gap-2 rounded-[6px] bg-signal-wash px-3 py-1 text-[13px] font-medium text-signal-text">
-                    <ArrowRight size={14} weight="bold" aria-hidden />
-                    You get: {step.get}
-                  </p>
-                </div>
-                <div>
-                  <p className="mb-2 text-[12px] text-ink-3">Example</p>
-                  {step.visual()}
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- features */
-
-const FEATURES: { icon: PhosphorIcon; title: string; text: string; wide?: boolean }[] = [
+const STEPS: { name: string; line: string; picture: () => ReactNode }[] = [
+  { name: "Brief", line: "Say what the device should notice, in plain words.", picture: () => <BriefPicture /> },
+  { name: "Targets", line: "Set your limits. Pick a chip maker, or let all compete.", picture: () => <TargetsPicture /> },
+  { name: "Data", line: "Add CSV recordings. Gaps and too little data are flagged first.", picture: () => <DataPicture /> },
+  { name: "Training", line: "Simple rules first. It stops at the first model that passes.", picture: () => <TrainingPicture /> },
+  { name: "Benchmark", line: "Every chip that fits is built, tested and ranked.", picture: () => <BenchmarkPicture /> },
   {
-    icon: ShieldCheck,
-    title: "Proof, not promises",
-    text: "Golden vectors run through the C library on the emulator and must match Python. A package that fails never ships, and the report says what was tested.",
-    wide: true,
-  },
-  {
-    icon: FileCode,
-    title: "Numbers from code",
-    text: "Every figure you see comes from a compiler, a linker, an emulator run or the catalog, and says which.",
-  },
-  {
-    icon: Stairs,
-    title: "Simplest first",
-    text: "Rules and thresholds are tried before machine learning, so you only pay for a model when you need one.",
-  },
-  {
-    icon: Lock,
-    title: "Your data stays here",
-    text: "Training and builds run on your computer. An assistant, if you turn one on, sees column summaries, never your recordings.",
-    wide: true,
-  },
-  {
-    icon: Cpu,
-    title: "The right chip, ranked",
-    text: "Chips that fit your budget and response time are built and compared on flash, RAM and speed, ordered by what you care about.",
-  },
-  {
-    icon: Question,
-    title: "AI that asks, not guesses",
-    text: "When the rules are unsure, an assistant writes one plain question for you. With the assistant off, everything still works.",
-  },
-  {
-    icon: Package,
-    title: "Signed packages",
-    text: "Each download carries a signed manifest, so you can tell later exactly which build went onto a device.",
+    name: "Deployment",
+    line: "Download a signed C library that gives the same answers as the tested model.",
+    picture: () => <DeploymentPicture />,
   },
 ];
 
-function Features() {
+function HowItWorks() {
   return (
-    <section id="features" className="scroll-mt-16 border-b border-line">
-      <div className={cx(WRAP, "py-24")}>
-        <SectionHead eyebrow="Features" title="Built for engineers who ship hardware" />
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {FEATURES.map((f, i) => {
-            const Icon = f.icon;
-            return (
-              <Reveal
-                key={f.title}
-                delay={i * 0.05}
-                className={cx(
-                  "group rounded-[12px] border border-line bg-surface p-6 transition-colors hover:bg-surface-2",
-                  f.wide && "md:col-span-2",
-                )}
-              >
-                <span className="grid h-10 w-10 place-items-center rounded-[8px] border border-line bg-surface-2 text-ink-2 group-hover:bg-surface">
-                  <Icon size={20} aria-hidden />
-                </span>
-                <h3 className="mt-4 text-[16px] font-semibold">{f.title}</h3>
-                <p className="mt-2 max-w-[60ch] text-[14px] leading-6 text-ink-2">{f.text}</p>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------------------------------------------- faq */
-
-function Faq() {
-  const catalog = useCatalog();
-  const chips = catalog.data
-    ? `${catalog.data.chips.length} chips from ${catalog.data.vendors.length} makers`
-    : "chips from several makers";
-  const items: [string, string][] = [
-    [
-      "Do I need to know machine learning?",
-      "No. You describe the device and add recordings. Machine-learning terms stay out of the first three steps, and each step tells you what comes next.",
-    ],
-    [
-      "Does my data leave my computer?",
-      "Training, builds and emulator runs happen locally. If you turn on an assistant, it receives column summaries and your objective sentence, never raw sensor rows.",
-    ],
-    [
-      "Do I need an AI assistant or an API key?",
-      "No. With the assistant off, every point the rules are unsure about becomes a question for you. Adding a Claude or Gemini key only means fewer questions.",
-    ],
-    [
-      "Which chips are supported?",
-      `The catalog has ${chips}. Which ones you can build and test depends on the compilers and emulators installed; run tinyml doctor to see what is missing.`,
-    ],
-    [
-      "What exactly do I download?",
-      "A signed zip with the C library and its header, the golden vectors used for the parity test, and a report of what was measured and how.",
-    ],
-  ];
-  const [open, setOpen] = useState<number | null>(0);
-  return (
-    <section id="faq" className="scroll-mt-16 border-b border-line bg-paper">
-      <div className={cx(WRAP, "grid gap-12 py-24 lg:grid-cols-[1fr_1.4fr]")}>
-        <SectionHead eyebrow="FAQ" title="Questions engineers ask first" />
-        <div className="divide-y divide-line rounded-[12px] border border-line bg-surface">
-          {items.map(([q, a], i) => {
-            const on = open === i;
-            return (
-              <div key={q}>
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  onClick={() => setOpen(on ? null : i)}
-                  className="flex w-full items-center gap-4 px-6 py-4 text-left font-medium hover:bg-surface-2"
-                >
-                  <span className="grow">{q}</span>
-                  <Plus size={16} className={cx("flex-none text-ink-3 transition-transform duration-150", on && "rotate-45")} aria-hidden />
-                </button>
-                <AnimatePresence initial={false}>
-                  {on ? (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: DURATION.base, ease: EASE_OUT }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-[64ch] px-6 pb-4 text-[14px] leading-6 text-ink-2">{a}</p>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-16 border-t border-line">
+      <div className={cx(WRAP, "grid gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]")}>
+        <h2 id="how-title" className="text-section font-semibold lg:sticky lg:top-24 lg:self-start">
+          How it works
+        </h2>
+        <ol className="m-0 list-none p-0">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.name}
+              className="grid gap-6 border-t border-line py-8 first:border-t-0 first:pt-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,300px)]"
+            >
+              <div className="flex gap-4">
+                <span className="w-6 flex-none text-h3 tabular-nums text-ink-3">{i + 1}</span>
+                <div>
+                  <h3 className="text-h3 font-semibold">{s.name}</h3>
+                  <p className="mt-1 max-w-[40ch] text-lede text-ink-2">{s.line}</p>
+                </div>
               </div>
-            );
-          })}
+              <div className="rounded-box border border-line bg-surface p-4">{s.picture()}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Pill({ children }: { children: ReactNode }) {
+  return <span className="inline-flex h-6 items-center rounded-ctl border border-line px-2 text-caption text-ink-2">{children}</span>;
+}
+
+function BriefPicture() {
+  return (
+    <div className="space-y-3">
+      <p className="text-body text-ink">“Warn when a rotating machine vibrates differently from its normal behaviour.”</p>
+      <div className="flex flex-wrap gap-2">
+        <Pill>Pump, motor or bearing health</Pill>
+        <Pill>Anomaly detection</Pill>
+      </div>
+    </div>
+  );
+}
+
+function TargetsPicture() {
+  return (
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-caption">
+      <dt className="text-ink-3">Chip maker</dt>
+      <dd className="m-0 text-ink">Any</dd>
+      <dt className="text-ink-3">Answer within</dt>
+      <dd className="m-0 tabular-nums text-ink">1,000 ms</dd>
+      <dt className="text-ink-3">Budget per chip</dt>
+      <dd className="m-0 text-ink">No limit</dd>
+    </dl>
+  );
+}
+
+function spark(values: number[], base: number, w: number, gain: number) {
+  const half = 11;
+  return values
+    .map((v, i) => {
+      const y = Math.max(base - half, Math.min(base + half, base - v * gain));
+      return `${i ? "L" : "M"}${((i * w) / values.length).toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join("");
+}
+
+function DataPicture() {
+  return (
+    <div className="space-y-3">
+      <svg viewBox="0 0 268 56" className="block h-14 w-full" role="presentation">
+        <path d={spark(excerpt.x, 15, 268, 40)} fill="none" stroke="var(--series-1)" strokeWidth="1" />
+        <path d={spark(excerpt.y, 41, 268, 40)} fill="none" stroke="var(--series-2)" strokeWidth="1" />
+      </svg>
+      <p className="flex items-center gap-2 text-caption text-ink-2">
+        <CheckCircle size={14} weight="fill" className="flex-none text-ok" aria-hidden />
+        No problems found in the data checks.
+      </p>
+    </div>
+  );
+}
+
+function TrainingPicture() {
+  const methods = ["Simple limits", "Decision rules", "Random forest", "Boosted trees"];
+  return (
+    <ol className="m-0 list-none space-y-2 p-0 text-caption">
+      {methods.map((m, i) => (
+        <li key={m} className="flex items-center gap-3">
+          <span className="w-4 tabular-nums text-ink-3">{i + 1}</span>
+          <span className="text-ink">{m}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function BenchmarkPicture() {
+  const rows: [string, string][] = [
+    ["Flash used", "from the linker"],
+    ["RAM used", "from the linker"],
+    ["Time per answer", "emulator or estimate"],
+    ["Matches the tested model", "emulator run"],
+  ];
+  return (
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-caption">
+      {rows.map(([label, source]) => (
+        <Fragment key={label}>
+          <dt className="text-ink">{label}</dt>
+          <dd className="m-0 whitespace-nowrap text-ink-3">{source}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+function DeploymentPicture() {
+  const files = ["C library", "C++ wrapper", "Example sensor loop", "Report", "Signature"];
+  return (
+    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {files.map((f) => (
+        <li key={f}>
+          <Pill>{f}</Pill>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProofRun({ proof }: { proof: Proof }) {
+  const when = new Date(proof.run_date).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const cell = (n: ProofNumber | null, render: (v: number) => string) =>
+    n ? (
+      <span className="whitespace-nowrap">
+        {render(n.value)}
+        <Prov tag={n.tag} />
+      </span>
+    ) : (
+      <span className="text-ink-3">–</span>
+    );
+  return (
+    <section aria-labelledby="proof-title" className="border-t border-line">
+      <div className={cx(WRAP, "py-24")}>
+        <h2 id="proof-title" className="text-section font-semibold">
+          A real benchmark run
+        </h2>
+        <p className="mt-3 text-lede text-ink-2">
+          {proof.dataset}, run on {when}.
+        </p>
+        <div className="panel mt-8 overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th className="w-12">Rank</th>
+                <th>Chip</th>
+                <th className="num">Time per answer</th>
+                <th className="num">Flash</th>
+                <th className="num">RAM</th>
+                <th className="num">Matches the tested model</th>
+              </tr>
+            </thead>
+            <tbody>
+              {proof.chips.map((c) => (
+                <tr key={c.chip_id}>
+                  <td className="tabular-nums">{c.rank}</td>
+                  <td>
+                    <span className="flex flex-wrap items-center gap-x-3">
+                      <VendorLogo id={c.vendor} name={c.vendor_name} size={16} className="text-ink-2" />
+                      <span className="font-medium">{c.family}</span>
+                    </span>
+                  </td>
+                  <td className="num">{cell(c.latency_ms, (v) => `${num(v, 3)} ms`)}</td>
+                  <td className="num">{cell(c.flash_bytes, bytes)}</td>
+                  <td className="num">{cell(c.ram_bytes, bytes)}</td>
+                  <td className="num">{c.parity.windows ? `${c.parity.matches ?? 0} of ${c.parity.windows}` : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------------------------------------------- cta + footer */
+const QUESTIONS: [string, string][] = [
+  ["Do I need to know machine learning?", "No. You describe the device and add recordings. Each step tells you what to do next."],
+  [
+    "Does my data leave my computer?",
+    "Training and builds stay on your computer. If you turn on an assistant, it receives your objective, label names and column statistics, including the first three values of each column. Asking Claude Code about a finished package lets it read that package, test windows included.",
+  ],
+  ["Do I need an AI assistant?", "No. Without one, anything unclear becomes a short question for you."],
+  [
+    "What do I get at the end?",
+    "A C library for your chip with an optional C++ wrapper, a plain report, and proof that it was checked on your chip’s emulator.",
+  ],
+];
 
-function FinalCta() {
+function Questions() {
   return (
-    <section className="border-b border-line">
-      <div className={cx(WRAP, "py-24")}>
-        <Reveal className="relative overflow-hidden rounded-[16px] border border-line bg-paper px-6 py-16 text-center">
-          <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
-          <h2 className="relative mx-auto max-w-[640px] text-[32px] font-semibold leading-10 tracking-[-0.02em]">
-            Your first recording to a verified C library, on this computer
-          </h2>
-          <p className="relative mx-auto mt-3 max-w-[520px] text-[16px] leading-6 text-ink-2">
-            Start with one sentence about your device. You can add data and pick chips once the workspace exists.
-          </p>
-          <div className="relative mt-8 flex justify-center">
-            <TryNow label="Create your first workspace" />
-          </div>
-        </Reveal>
+    <section id="questions" aria-labelledby="questions-title" className="scroll-mt-16 border-t border-line">
+      <div className={cx(WRAP, "grid gap-12 py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]")}>
+        <h2 id="questions-title" className="text-section font-semibold">
+          Questions
+        </h2>
+        <dl className="m-0">
+          {QUESTIONS.map(([q, a]) => (
+            <div key={q} className="border-t border-line py-6 first:border-t-0 first:pt-0">
+              <dt className="text-h3 font-semibold">{q}</dt>
+              <dd className="m-0 mt-2 max-w-[64ch] text-lede text-ink-2">{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function Close() {
+  return (
+    <section aria-labelledby="close-title" className="border-t border-line">
+      <div className={cx(WRAP, "flex flex-wrap items-center justify-between gap-6 py-20")}>
+        <h2 id="close-title" className="text-h1 font-semibold">
+          Start with one sentence about your device.
+        </h2>
+        <TryNow />
       </div>
     </section>
   );
@@ -699,19 +418,19 @@ function FinalCta() {
 
 function Footer() {
   return (
-    <footer className={cx(WRAP, "flex flex-wrap items-center gap-x-6 gap-y-2 py-8 text-[13px] text-ink-3")}>
-      <span className="flex items-center gap-2 text-ink-2">
-        <Mark />
-        <Wordmark />
-      </span>
-      <span>Apache-2.0</span>
-      <span>Runs locally with tinyml serve</span>
-      <Link href="/home" className="ml-auto hover:text-ink">
-        Open the app
-      </Link>
-      <Link href="/settings" className="hover:text-ink">
-        Settings
-      </Link>
+    <footer className="border-t border-line">
+      <div className={cx(WRAP, "flex flex-wrap items-center gap-x-6 gap-y-2 py-8 text-body text-ink-2")}>
+        <span className="flex items-center gap-2">
+          <Mark />
+          <Wordmark />
+        </span>
+        <Link href="/home" className="ml-auto hover:text-ink">
+          Open app
+        </Link>
+        <Link href="/settings" className="hover:text-ink">
+          Settings
+        </Link>
+      </div>
     </footer>
   );
 }
