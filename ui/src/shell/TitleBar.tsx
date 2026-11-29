@@ -33,7 +33,7 @@ import {
   viewPath,
 } from "../data";
 import { relativeTime } from "../format";
-import { DURATION, EASE_OUT, SPRING } from "../motion";
+import { DURATION, EASE_OUT } from "../motion";
 import { useMediaQuery } from "../theme";
 import type { Job, Project } from "../types";
 
@@ -130,20 +130,11 @@ function Inbox() {
         <Popover.Trigger asChild>
           <button type="button" className="icon-btn relative" aria-label={`Inbox${count ? `, ${count} waiting` : ""}`}>
             <Bell size={17} />
-            <AnimatePresence>
-              {count ? (
-                <motion.span
-                  key={count}
-                  initial={{ scale: 0.4 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  transition={SPRING}
-                  className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-caption font-medium tabular-nums text-on-primary"
-                >
-                  {count}
-                </motion.span>
-              ) : null}
-            </AnimatePresence>
+            {count ? (
+              <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-caption font-medium leading-none tabular-nums text-on-ink">
+                {count}
+              </span>
+            ) : null}
           </button>
         </Popover.Trigger>
       </Hint>
@@ -371,11 +362,7 @@ export function TitleBar() {
 
 /** "Tarang" is Sanskrit for wave; the name is set with ML in the accent weight. */
 export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={cx("text-body font-semibold tracking-[-0.01em]", className)}>
-      Tarang<span className="text-signal-text">ML</span>
-    </span>
-  );
+  return <span className={cx("text-body font-semibold tracking-[-0.01em]", className)}>TarangML</span>;
 }
 
 export function Mark() {

@@ -9,7 +9,6 @@ import {
   GearSix,
   Gauge,
   ListChecks,
-  Lock,
   Moon,
   NotePencil,
   Package,
@@ -19,13 +18,11 @@ import {
   Waveform,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Hint, cx } from "../components/ui";
-import { NAV, STEPS, useDoctor, usePanel, useSettings, useWorkspace, viewPath, type ViewSlug } from "../data";
+import { NAV, navTitle, STEPS, useDoctor, usePanel, useSettings, useWorkspace, viewPath, type ViewSlug } from "../data";
 import { local, PROVIDER_LABEL } from "../format";
-import { SPRING } from "../motion";
 import { setTheme, useMediaQuery, type Theme } from "../theme";
 import { Mark, STATUS_WORDS, useSwitcher, Wordmark } from "./TitleBar";
 import { useStages } from "./stages";
@@ -55,7 +52,7 @@ export function StateMark({ live, waiting, done, locked }: ItemState) {
   if (live) return <span className="spinner !h-3 !w-3 !border-[1.5px]" aria-label="Running" />;
   if (waiting) return <span className="h-2 w-2 rounded-full bg-warn" aria-label="Needs review" />;
   if (done) return <Check size={12} weight="bold" className="text-ok" aria-label="Done" />;
-  if (locked) return <Lock size={11} className="text-ink-3" aria-label="Locked" />;
+  if (locked) return null;
   return <span className="h-2 w-2 rounded-full border border-line-strong" aria-label="Not done yet" />;
 }
 
@@ -84,37 +81,30 @@ export function initials(name: string) {
 
 function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCollapse?: () => void }) {
   const ws = useWorkspace();
-  const stages = useStages();
   const state = useNavState();
   const switcher = useSwitcher();
   const d = ws.data;
-  const done = stages.filter((s) => s.state === "done" || s.state === "skipped").length;
 
   const flow = NAV.filter((n) => n.group === "flow");
   const stepNo = (slug: ViewSlug) => STEPS.findIndex((x) => x.slug === slug) + 1;
 
   const item = (slug: ViewSlug, title: string) => {
-    const Icon = VIEW_ICONS[slug];
     const st = state[slug];
     const n = stepNo(slug);
     const child = !!NAV.find((x) => x.slug === slug)?.parent;
     const current = ws.view === slug;
     const end =
-      slug === "dashboard" ? (
-        <span className="font-mono text-caption text-ink-3">
-          {done}/{STEPS.length}
-        </span>
-      ) : slug === "runs" ? (
+      slug === "dashboard" ? null : slug === "runs" ? (
         d.active_job ? (
           <StateMark live />
         ) : d.jobs.length ? (
-          <span className={cx("font-mono text-caption", d.jobs[0].status === "failed" ? "text-block" : "text-ink-3")}>{d.jobs.length}</span>
+          <span className={cx("text-caption tabular-nums", d.jobs[0].status === "failed" ? "text-block" : "text-ink-3")}>
+            {d.jobs.length}
+          </span>
         ) : null
       ) : slug === "decisions" ? (
         d.pending_decisions.length ? (
-          <span className="rounded-full bg-signal-wash px-2 text-caption font-medium tabular-nums text-signal-text">
-            {d.pending_decisions.length}
-          </span>
+          <span className="text-caption font-medium tabular-nums text-ink-2">{d.pending_decisions.length}</span>
         ) : null
       ) : n ? (
         st.live ? (
@@ -127,38 +117,29 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
       );
     const cls = cx(
       "relative flex h-9 items-center gap-3 rounded-box pl-3 pr-3 text-body",
-      child && "ml-[34px] h-8 pl-3 text-body",
+      child && "ml-[34px] h-8 pl-3",
+      !n && !child && "pl-[46px]",
       current ? "bg-signal-wash font-medium text-signal-text" : st.locked ? "text-ink-3" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
     );
     const lead = n ? (
       <span
         className={cx(
-          "relative z-[1] grid h-[22px] w-[22px] flex-none place-items-center rounded-full border font-mono text-caption font-semibold",
+          "relative z-[1] grid h-[22px] w-[22px] flex-none place-items-center rounded-full border bg-pane text-caption font-medium tabular-nums",
           st.done
-            ? "border-ok bg-ok text-on-ink"
+            ? "border-ok text-ok"
             : current
-              ? "border-signal bg-surface text-signal-text"
+              ? "border-signal text-signal-text"
               : st.locked
-                ? "border-line bg-pane text-ink-3"
-                : "border-line-strong bg-pane text-ink-2",
+                ? "border-line text-ink-3"
+                : "border-line-strong text-ink-2",
         )}
-        aria-label={st.done ? "Done" : st.locked ? "Locked" : undefined}
+        aria-label={st.done ? "Done" : undefined}
       >
-        {st.done ? <Check size={12} weight="bold" /> : st.locked ? <Lock size={10} /> : n}
+        {st.done ? <Check size={12} weight="bold" /> : n}
       </span>
-    ) : (
-      <Icon size={child ? 15 : 17} weight={current ? "fill" : "regular"} className={cx("flex-none", !child && "mx-[2.5px]")} />
-    );
+    ) : null;
     const body = (
       <>
-        {current && !child ? (
-          <motion.span
-            layoutId="nav-bar"
-            transition={SPRING}
-            className="absolute -left-2 top-2 bottom-2 w-[3px] rounded-full bg-signal"
-            aria-hidden
-          />
-        ) : null}
         {lead}
         <span className="min-w-0 grow truncate">{title}</span>
         <span className="grid min-w-3 flex-none place-items-center">{end}</span>
@@ -172,15 +153,19 @@ function SidebarBody({ onNavigate, onCollapse }: { onNavigate?: () => void; onCo
         {continues ? (
           <span
             className={cx(
-              "absolute left-[22px] z-0 w-0.5 rounded-full",
+              "absolute left-[22px] z-0 w-px",
               n ? "top-[27px] h-[calc(100%-18px)]" : "-top-px h-[calc(100%+9px)]",
-              lineDone ? "bg-ok/70" : "bg-line",
+              lineDone ? "bg-ok" : "bg-line",
             )}
             aria-hidden
           />
         ) : null}
         {st.locked ? (
-          <span className={cls} aria-disabled title="Finish the earlier steps first">
+          <span
+            className={cls}
+            aria-disabled
+            title={n > 1 ? `Available after ${navTitle(STEPS[n - 2].slug)}` : "Finish the earlier steps first"}
+          >
             {body}
           </span>
         ) : (
@@ -296,15 +281,9 @@ export function Sidebar() {
   if (wide) {
     if (!panel.railOpen) return null;
     return (
-      <motion.nav
-        aria-label="Workspace"
-        initial={{ opacity: 0, x: -12 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-        className="flex w-[248px] flex-none flex-col border-r border-line bg-pane"
-      >
+      <nav aria-label="Workspace" className="flex w-[248px] flex-none flex-col border-r border-line bg-pane">
         <SidebarBody onCollapse={() => panel.setRailOpen(false)} />
-      </motion.nav>
+      </nav>
     );
   }
   return (
