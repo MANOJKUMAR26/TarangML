@@ -1,4 +1,4 @@
-from tinyml.config import AssistantSettings, is_pinned
+from tinyml.config import AssistantSettings, is_pinned, secret
 from tinyml.decide.providers.anthropic_api import AnthropicProvider
 from tinyml.decide.providers.base import (
     ChoicePayload,
@@ -50,7 +50,8 @@ def ai_status_report(settings: AssistantSettings) -> dict:
         text = {"provider": "claude_chat", **ClaudeChatProvider().status()}
     else:
         text = {"provider": "off", "configured": False}
-    return {"jev": jev, "llm": text, "ai_off": not jev["configured"] and not text["configured"]}
+    keys = {name: bool(secret(name)) for name in ("TYPESAFE_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY")}
+    return {"jev": jev, "llm": text, "keys": keys, "ai_off": not jev["configured"] and not text["configured"]}
 
 
 def reset_breakers() -> None:

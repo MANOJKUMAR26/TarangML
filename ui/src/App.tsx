@@ -27,6 +27,7 @@ import { Console } from "./shell/Console";
 import { ShortcutsDialog, usePaletteShortcut, useStudioShortcuts } from "./shell/Shortcuts";
 import { Sidebar } from "./shell/Sidebar";
 import { TitleBar } from "./shell/TitleBar";
+import { ConnectionBanner } from "./components/ConnectionBanner";
 import { Build } from "./steps/Build";
 import { Chips } from "./steps/Chips";
 import { Compare } from "./steps/Compare";
@@ -36,6 +37,9 @@ import { Spec } from "./steps/Spec";
 import type { ProjectData } from "./types";
 import { Dashboard } from "./views/Dashboard";
 import { Design } from "./views/Design";
+import { CreateWorkspace } from "./views/Create";
+import { Home } from "./views/Home";
+import { Landing } from "./views/Landing";
 import { Launcher } from "./views/Launcher";
 import { Runs } from "./views/Runs";
 
@@ -75,7 +79,8 @@ export function App() {
   const initialConsole = local.get("tinyml.consoleOpen", false);
 
   let body: ReactNode;
-  if (parts[0] === "p" && parts[1]) body = <LegacyRedirect to={viewPath(parts[1], LEGACY[parts[2]] ?? "dashboard")} />;
+  if (!parts.length) body = <Landing />;
+  else if (parts[0] === "p" && parts[1]) body = <LegacyRedirect to={viewPath(parts[1], LEGACY[parts[2]] ?? "dashboard")} />;
   else if (parts[0] === "w" && parts[1] && !ORDER.includes(parts[2] as ViewSlug) && LEGACY[parts[2]])
     body = <LegacyRedirect to={viewPath(parts[1], LEGACY[parts[2]])} />;
   else if (parts[0] === "w" && parts[1]) {
@@ -89,8 +94,12 @@ export function App() {
           <SettingsPage />
         ) : parts[0] === "decisions" ? (
           <Decisions pid={pid} />
+        ) : parts[0] === "workspaces" ? (
+          <Launcher />
+        ) : parts[0] === "new" ? (
+          <CreateWorkspace />
         ) : (
-          <Launcher startCreating={parts[0] === "new"} />
+          <Home />
         )}
       </Plain>
     );
@@ -99,6 +108,7 @@ export function App() {
   return (
     <PanelProvider initialOpen={initialOpen} initialConsole={initialConsole}>
       <div className="flex h-full flex-col">
+        <ConnectionBanner />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2"
@@ -181,9 +191,7 @@ function Studio({ pid, view }: { pid: string; view: ViewSlug }) {
                 {errorMessage(failed.error)}. Check that <code>tinyml serve</code> is running, or go back to the workspace list.
               </Callout>
             ) : showLoading ? (
-              <div className="flex items-center gap-3 py-16 text-ink-2" role="status">
-                <span className="spinner" /> Opening the workspace…
-              </div>
+              <WorkspaceSkeleton />
             ) : null}
           </div>
         </main>
@@ -229,7 +237,6 @@ function StudioFrame({ pid, view, unspecified }: { pid: string; view: ViewSlug; 
                 ) : (
                   VIEWS[view]()
                 )}
-                <div className="h-10" />
               </ViewTransition>
             </main>
             {view !== "runs" ? <Console /> : null}
@@ -258,9 +265,34 @@ function ViewTransition({ view, children }: { view: ViewSlug; children: ReactNod
       initial={calm ? false : { opacity: 0, x: direction * 16, y: direction === 0 ? 6 : 0 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-      className="px-4 sm:px-6"
+      className="flex min-h-full flex-col px-4 pb-10 has-[.action-bar]:pb-0 sm:px-6"
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Matches the dashboard's geometry (band, four summary cards, two panels) so nothing shifts when data arrives. */
+function WorkspaceSkeleton() {
+  const bar = "animate-pulse rounded-[4px] bg-surface-3";
+  return (
+    <div role="status" aria-label="Opening the workspace" className="-mt-8">
+      <div className="band -mx-4 mb-6 px-4 pb-5 pt-5 sm:-mx-6 sm:px-6">
+        <div className={`${bar} h-7 w-56`} />
+        <div className={`${bar} mt-2 h-4 w-80 max-w-full`} />
+        <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-[92px] rounded-[8px] border border-line bg-surface p-4">
+              <div className={`${bar} h-3 w-24`} />
+              <div className={`${bar} mt-3 h-5 w-16`} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+        <div className="h-56 rounded-[8px] border border-line bg-surface" />
+        <div className="h-56 rounded-[8px] border border-line bg-surface" />
+      </div>
+    </div>
   );
 }

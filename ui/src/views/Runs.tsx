@@ -43,7 +43,7 @@ export function Runs() {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
           <section aria-label="Runs" className="panel min-w-0 self-start overflow-hidden">
-            <div className="border-b border-line p-2.5">
+            <div className="border-b border-line p-3">
               <Segmented
                 label="Show"
                 value={filter}
@@ -76,7 +76,7 @@ export function Runs() {
                       >
                         {on ? <span className="absolute inset-y-0 left-0 w-[3px] bg-signal" aria-hidden /> : null}
                         <span className="flex items-center gap-2">
-                          <span className="grow text-[13.5px] font-medium">{JOB_TITLES[j.kind] ?? j.kind}</span>
+                          <span className="grow text-[14px] font-medium">{JOB_TITLES[j.kind] ?? j.kind}</span>
                           <Status tone={tone}>
                             {j.status === "running" ? <span className="spinner !h-2.5 !w-2.5 !border-[1.5px]" /> : null}
                             {word}
@@ -147,10 +147,10 @@ function RunLog({ job }: { job: Job }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3">
         <div className="min-w-0 grow">
           <div className="flex items-center gap-2">
-            <h2 className="text-[14.5px] font-semibold text-ink">{title}</h2>
+            <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
             <Status tone={tone}>{word}</Status>
           </div>
-          <div className="mt-0.5 truncate font-mono text-[11.5px] text-ink-3">
+          <div className="mt-0.5 truncate font-mono text-[12px] text-ink-3">
             {[
               job.id,
               job.params?.chip_id ? ws.chipName(job.params.chip_id) : null,
@@ -161,7 +161,7 @@ function RunLog({ job }: { job: Job }) {
               .join(" · ")}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {job.status === "queued" || job.status === "running" ? (
             <Button size="sm" icon={Pause} busy={action.busy} onClick={() => action.run(() => control(job.id, "pause"))}>
               Pause
@@ -206,7 +206,7 @@ function RunLog({ job }: { job: Job }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter lines"
           aria-label="Filter the log"
-          className="h-7 min-w-0 grow bg-transparent font-mono text-[12.5px] text-ink outline-none placeholder:text-ink-3"
+          className="h-7 min-w-0 grow bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-ink-3"
         />
         <span className="flex-none font-mono text-[11px] text-ink-3">{lines.length} lines</span>
       </div>

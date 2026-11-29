@@ -208,3 +208,4 @@ def test_status_shows_the_gemini_stand_in_without_the_key(monkeypatch):
     report = ai_status_report(AssistantSettings(provider="gemini_api", jev_stand_in="gemini"))
     assert report["jev"]["stand_in"] == "gemini" and report["jev"]["configured"] is True
     assert report["llm"]["key_present"] is True and "AIza-secret" not in json.dumps(report)
+    assert report["keys"] == {"TYPESAFE_API_KEY": False, "ANTHROPIC_API_KEY": False, "GEMINI_API_KEY": True}

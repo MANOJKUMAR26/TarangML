@@ -4,6 +4,8 @@ import {
   DownloadSimple,
   FolderSimple,
   GearSix,
+  House,
+  Info,
   Keyboard,
   MagnifyingGlass,
   Moon,
@@ -46,7 +48,9 @@ export function useGlobalCommands(): Command[] {
   const panel = usePanel();
   return [
     { id: "new", group: "Workspaces", title: "New workspace", icon: Plus, perform: () => navigate("/new") },
-    { id: "all", group: "Workspaces", title: "All workspaces", icon: FolderSimple, perform: () => navigate("/") },
+    { id: "home", group: "Workspaces", title: "Home", icon: House, perform: () => navigate("/home") },
+    { id: "product", group: "Workspaces", title: "Product page", icon: Info, perform: () => navigate("/") },
+    { id: "all", group: "Workspaces", title: "All workspaces", icon: FolderSimple, perform: () => navigate("/workspaces") },
     { id: "settings", group: "View", title: "Settings", icon: GearSix, perform: () => navigate("/settings") },
     { id: "dark", group: "View", title: "Dark theme", icon: Moon, perform: () => setTheme("dark") },
     { id: "light", group: "View", title: "Light theme", icon: Sun, perform: () => setTheme("light") },
@@ -231,7 +235,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         <Dialog.Overlay className="anim-overlay fixed inset-0 z-50 bg-[var(--overlay)]" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="anim-dialog fixed left-1/2 top-[12vh] z-50 flex max-h-[min(520px,76vh)] w-[calc(100vw-24px)] max-w-[620px] -translate-x-1/2 flex-col overflow-hidden rounded-[14px] border border-line bg-pane shadow-float"
+          className="anim-dialog fixed left-1/2 top-[12vh] z-50 flex max-h-[min(520px,76vh)] w-[calc(100vw-24px)] max-w-[620px] -translate-x-1/2 flex-col overflow-hidden rounded-[12px] border border-line bg-pane shadow-float"
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -246,13 +250,13 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           }}
         >
           <Dialog.Title className="sr-only">Search and run commands</Dialog.Title>
-          <div className="flex items-center gap-2.5 border-b border-line px-4">
+          <div className="flex items-center gap-2 border-b border-line px-4">
             <MagnifyingGlass size={16} className="flex-none text-ink-3" />
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="h-12 min-w-0 grow bg-transparent text-[14.5px] outline-none placeholder:text-ink-3"
+              className="h-12 min-w-0 grow bg-transparent text-[14px] outline-none placeholder:text-ink-3"
               placeholder="Search views, runs and workspaces"
               aria-label="Search commands"
               role="combobox"
@@ -262,14 +266,14 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             />
             <kbd className="kbd">esc</kbd>
           </div>
-          <ul id="palette-list" ref={list} role="listbox" className="min-h-0 grow overflow-y-auto p-1.5">
+          <ul id="palette-list" ref={list} role="listbox" className="min-h-0 grow overflow-y-auto p-1">
             {shown.length === 0 ? <li className="px-3 py-8 text-center text-[13px] text-ink-3">Nothing matches “{query}”.</li> : null}
             {shown.map((c, i) => {
               const Icon = c.icon;
               const head = i === 0 || shown[i - 1].group !== c.group;
               return (
                 <li key={c.id} role="presentation">
-                  {head ? <div className="px-2.5 pb-1 pt-2.5 text-[11.5px] font-medium text-ink-3">{c.group}</div> : null}
+                  {head ? <div className="px-3 pb-1 pt-3 text-[12px] font-medium text-ink-3">{c.group}</div> : null}
                   <div
                     id={`cmd-${c.id}`}
                     role="option"
@@ -279,14 +283,14 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
                     onMouseMove={() => !c.blocked && setActive(i)}
                     onClick={() => void perform(c)}
                     className={cx(
-                      "flex min-h-10 items-center gap-3 rounded-[8px] px-2.5 py-1.5",
+                      "flex min-h-10 items-center gap-3 rounded-[8px] px-3 py-2",
                       c.blocked ? "cursor-not-allowed" : "cursor-pointer",
                       i === active && !c.blocked && "bg-surface-2",
                     )}
                   >
                     <span
                       className={cx(
-                        "grid h-7 w-7 flex-none place-items-center rounded-[7px] border border-line",
+                        "grid h-7 w-7 flex-none place-items-center rounded-[6px] border border-line",
                         c.blocked ? "text-ink-3" : i === active ? "bg-surface-3 text-ink" : "text-ink-2",
                       )}
                     >
@@ -302,7 +306,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               );
             })}
           </ul>
-          <div className="flex flex-none items-center gap-4 border-t border-line px-4 py-2 text-[11.5px] text-ink-3">
+          <div className="flex flex-none items-center gap-4 border-t border-line px-4 py-2 text-[12px] text-ink-3">
             <span>
               <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> move
             </span>

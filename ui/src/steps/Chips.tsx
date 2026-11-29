@@ -96,7 +96,7 @@ export function Chips() {
   );
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader title="Targets" lede="The chips to build for and your limits for them." />
 
       <section className="panel mb-6">
@@ -104,10 +104,10 @@ export function Chips() {
           type="button"
           aria-expanded={editing}
           onClick={() => setEditing(!editing)}
-          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] px-4 py-3 text-left hover:bg-surface-2"
+          className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] px-4 py-3 text-left hover:bg-surface-2"
         >
           <span className="font-semibold">Requirements</span>
-          <span className="flex min-w-0 grow flex-wrap gap-1.5 text-[12.5px]">
+          <span className="flex min-w-0 grow flex-wrap gap-2 text-[13px]">
             {[
               CONNECTIVITY[form.connectivity],
               form.power === "battery" ? "Battery" : "Plugged in",
@@ -115,7 +115,7 @@ export function Chips() {
               form.budget_usd_per_unit ? `Up to $${num(form.budget_usd_per_unit, 2)}` : "No budget limit",
               `Answer within ${num(form.max_latency_ms)} ms`,
             ].map((t) => (
-              <span key={t} className="rounded-[4px] bg-surface-2 px-2 py-0.5 text-ink-2">
+              <span key={t} className="rounded-[4px] bg-surface-2 px-2 py-0 text-ink-2">
                 {t}
               </span>
             ))}
@@ -207,10 +207,10 @@ export function Chips() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <section aria-labelledby="maker-title">
-          <h2 id="maker-title" className="mb-2 text-[15px] font-semibold">
+          <h2 id="maker-title" className="mb-2 text-[14px] font-semibold">
             Chip maker
           </h2>
-          <div role="radiogroup" aria-labelledby="maker-title" className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-0.5">
+          <div role="radiogroup" aria-labelledby="maker-title" className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             <MakerOption
               checked={form.vendor === "any"}
               onSelect={() => pickVendor("any")}
@@ -233,7 +233,7 @@ export function Chips() {
 
         <section aria-labelledby="chips-title" className="min-w-0">
           <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id="chips-title" className="text-[15px] font-semibold">
+            <h2 id="chips-title" className="text-[14px] font-semibold">
               {form.vendor === "any" ? "Chips" : `${ws.vendorName(form.vendor)} chips`}
             </h2>
             <span className="text-[13px] text-ink-3">
@@ -286,11 +286,11 @@ export function Chips() {
 function Field({ label, help, htmlFor, children }: { label: string; help?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium">
+      <label htmlFor={htmlFor} className="mb-2 block text-[13px] font-medium">
         {label}
       </label>
       {children}
-      {help ? <p className="mt-1.5 text-[12.5px] text-ink-3">{help}</p> : null}
+      {help ? <p className="mt-2 text-[13px] text-ink-3">{help}</p> : null}
     </div>
   );
 }
@@ -316,7 +316,7 @@ function MakerOption({
         aria-checked={checked}
         onClick={onSelect}
         className={cx(
-          "relative flex min-h-[38px] items-center gap-2 rounded-[6px] border px-3 text-left text-[13.5px] lg:border-transparent",
+          "relative flex min-h-10 items-center gap-2 rounded-[6px] border px-3 text-left text-[14px] lg:border-transparent",
           checked ? "border-signal font-medium text-signal-text" : "border-line hover:bg-surface-2",
         )}
       >
@@ -324,7 +324,7 @@ function MakerOption({
           <motion.span
             layoutId="maker-selected"
             transition={SPRING}
-            className="absolute inset-0 rounded-[5px] bg-signal-wash shadow-[inset_0_0_0_1px_var(--signal)]"
+            className="absolute inset-0 rounded-[4px] bg-signal-wash shadow-[inset_0_0_0_1px_var(--signal)]"
             aria-hidden
           />
         ) : null}
@@ -356,7 +356,7 @@ function ChipRow({ chip, checked, reason, onToggle }: { chip: Chip; checked: boo
             {num(chip.clock_mhz)} MHz · {chip.has_fpu ? "FPU" : "no FPU"} · {kb(chip.ram_kb)} RAM · {kb(chip.flash_kb)} flash · {radios}
           </p>
           {reason || !chip.testable ? (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {reason ? <span className="status status-warn">{cap(reason)}</span> : null}
               {!chip.testable ? (
                 <Hint label={chip.not_testable_reason ?? "Its build tools are not installed on this computer."}>
@@ -384,7 +384,7 @@ function AnyMaker({ chips, reasons, vendorName }: { chips: Chip[]; reasons: Reco
   chips.forEach((c) => byVendor.set(c.vendor, [...(byVendor.get(c.vendor) ?? []), c]));
   return (
     <div className="panel overflow-hidden">
-      <div className="flex items-start gap-3 border-b border-line px-4 py-3 text-[13.5px] text-ink-2">
+      <div className="flex items-start gap-3 border-b border-line px-4 py-3 text-[14px] text-ink-2">
         <Cpu size={18} className="mt-0.5 flex-none text-ink-2" />
         <p>Every chip that meets your limits is built and ranked. Pick a maker to choose exact chips.</p>
       </div>

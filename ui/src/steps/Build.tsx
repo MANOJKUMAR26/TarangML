@@ -24,6 +24,7 @@ import {
   ActionBar,
   Button,
   Callout,
+  cx,
   Disclosure,
   Empty,
   Modal,
@@ -32,10 +33,10 @@ import {
   SectionTitle,
   StatCard,
   Status,
-  cx,
+  Time,
 } from "../components/ui";
 import { backTo, useAction, useJobs, useWorkspace, stepPath } from "../data";
-import { bytes, kb, num, relativeTime } from "../format";
+import { bytes, kb, num } from "../format";
 import type { Build as BuildRow, PackageFile } from "../types";
 import { Reveal, SPRING } from "../motion";
 import { GateNotice, RunningBanner, useRunning } from "./shared";
@@ -73,7 +74,7 @@ export function Build() {
   const gated = ws.needsApproval("model");
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader
         title="Deployment"
         lede="The package is signed only when every test window gives the same answer on the chip as in Python."
@@ -167,7 +168,7 @@ function BuildResult({ b }: { b: BuildRow }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={18} className="text-ink-2" />
-                <h2 id="proof-title" className="text-[15px] font-semibold">
+                <h2 id="proof-title" className="text-[14px] font-semibold">
                   Test windows
                 </h2>
               </div>
@@ -185,7 +186,7 @@ function BuildResult({ b }: { b: BuildRow }) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ ...SPRING, delay: 0.15 + i * Math.min(0.02, 0.6 / Math.max(golden, 1)) }}
                     className={cx(
-                      "grid aspect-square place-items-center rounded-[4px] font-mono text-[10px]",
+                      "grid aspect-square place-items-center rounded-[4px] font-mono text-[11px]",
                       failed.has(i) ? "bg-block text-surface" : "bg-ok-wash text-ok",
                     )}
                   >
@@ -193,7 +194,7 @@ function BuildResult({ b }: { b: BuildRow }) {
                   </motion.span>
                 ))}
               </div>
-              <p className="mt-3 text-[12.5px] text-ink-3">
+              <p className="mt-3 text-[13px] text-ink-3">
                 Emulator: {m.emulator || "–"}. The largest feature difference used {(100 * (parity.worst_tolerance_used ?? 0)).toFixed(2)}%
                 of its allowed tolerance{parity.worst_feature ? ` (${parity.worst_feature})` : ""}.
                 {parity.borderline ? ` ${parity.borderline} window(s) were borderline and are reported, not failed.` : ""}
@@ -226,7 +227,7 @@ function Performance({ b }: { b: BuildRow }) {
         <h2 id="perf-title" className="text-[14px] font-semibold">
           On-device performance
         </h2>
-        <span className="text-[12.5px] text-ink-3">{ws.chipName(b.chip_id)}</span>
+        <span className="text-[13px] text-ink-3">{ws.chipName(b.chip_id)}</span>
       </div>
       <div className="grid grid-cols-1 gap-x-8 gap-y-5 px-4 py-4 sm:grid-cols-3">
         <BudgetBar
@@ -302,17 +303,17 @@ function Downloads({ b }: { b: BuildRow }) {
   });
 
   const row = (f: PackageFile) => (
-    <li key={f.path} className="flex items-start gap-2.5 px-3 py-2.5">
+    <li key={f.path} className="flex items-start gap-2 px-3 py-2">
       {isSource(f.path) ? (
         <FileC size={16} className="mt-0.5 flex-none text-ink-2" />
       ) : (
         <FileText size={16} className="mt-0.5 flex-none text-ink-2" />
       )}
       <div className="min-w-0 grow">
-        <div className="truncate font-mono text-[12.5px] font-medium">
+        <div className="truncate font-mono text-[13px] font-medium">
           {f.path.split("/").pop()} <span className="font-sans font-normal text-ink-3">· {bytes(f.bytes)}</span>
         </div>
-        {f.note ? <p className="text-[12.5px] text-ink-2">{f.note}</p> : null}
+        {f.note ? <p className="text-[13px] text-ink-2">{f.note}</p> : null}
       </div>
       <button type="button" className="icon-btn icon-btn-sm" aria-label={`View ${f.path}`} onClick={() => setViewing(f.path)}>
         <Eye size={15} />
@@ -348,10 +349,10 @@ function Downloads({ b }: { b: BuildRow }) {
             </div>
             <ul className="divide-y divide-line rounded-[8px] border border-line">{essentials.map(row)}</ul>
             <div>
-              <div className="mb-1.5 text-[12.5px] text-ink-3">Call it like this</div>
+              <div className="mb-2 text-[13px] text-ink-3">Call it like this</div>
               <pre className="code-block">{usageSnippet(ws.data.project.spec?.task, ws.data.training?.sample_rate_hz)}</pre>
             </div>
-            <p className="text-[12.5px] text-ink-3">
+            <p className="text-[13px] text-ink-3">
               Compile with <code className="rounded bg-surface-2 px-1">-O2 -ffp-contract=off</code> so results match the tested build. No
               heap, no maths library.
             </p>
@@ -372,7 +373,7 @@ function Downloads({ b }: { b: BuildRow }) {
             <div className="max-h-[340px] overflow-auto rounded-[8px] border border-line">
               {[...folders.entries()].map(([dir, group]) => (
                 <div key={dir}>
-                  <div className="sticky top-0 flex items-center gap-1.5 border-b border-line bg-surface-2 px-3 py-1.5 font-mono text-[12px] text-ink-2">
+                  <div className="sticky top-0 flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-2 font-mono text-[12px] text-ink-2">
                     <Folder size={13} /> {dir}
                   </div>
                   <ul className="divide-y divide-line">{group.map(row)}</ul>
@@ -382,7 +383,7 @@ function Downloads({ b }: { b: BuildRow }) {
             <a className="btn self-start" href={`/api/builds/${b.id}/download`}>
               <DownloadSimple size={16} weight="bold" /> Download the full package (.zip)
             </a>
-            <p className="text-[12.5px] text-ink-3">
+            <p className="text-[13px] text-ink-3">
               Check it any time with <code className="rounded bg-surface-2 px-1">tinyml verify &lt;zip&gt;</code>: it confirms the signature
               and every file's SHA-256.
             </p>
@@ -477,7 +478,9 @@ function EarlierBuilds({ builds }: { builds: BuildRow[] }) {
               <tr key={x.id}>
                 <td>{ws.chipName(x.chip_id)}</td>
                 <td className="font-mono">v{x.version}</td>
-                <td className="text-ink-3">{relativeTime(x.created_at)}</td>
+                <td className="text-ink-3">
+                  <Time iso={x.created_at} />
+                </td>
                 <td>{x.passed ? <Status tone="ok">Verified</Status> : <Status tone="block">Blocked</Status>}</td>
                 <td className="text-right">
                   {x.package_path ? (

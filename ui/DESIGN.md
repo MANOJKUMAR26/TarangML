@@ -1,4 +1,4 @@
-# tinyml UI direction
+# TarangML UI direction
 
 The agent wrote this direction from the owner's brief ("top notch, not a typical AI look, keep the pipeline
 animation and the assistant panel"). Agent-written direction tends towards default taste, so treat it as a
@@ -13,8 +13,8 @@ Dials: ENERGY 2 / RHYTHM 2 / MOTION 2.
 
 ## Identity
 
-- **The page band.** Every page opens with a pale blue band holding the title, the tabs and up to four
-  summary cards. It fades into the page with a slight vertical gradient, the one place a gradient is used.
+- **The page band.** Every page opens with a white band holding the title, underline tabs and up to four
+  summary cards, closed by a 1px border against the grey canvas. No gradients anywhere.
 - **One fact, one place.** A number appears once per page: in a summary card or in the table below it,
   never both. Page descriptions are one short sentence or none. The assistant panel starts closed; the
   inbox badge says when a review is waiting.
@@ -30,13 +30,14 @@ antislop contrast script.
 
 | token | light | dark | why |
 |---|---|---|---|
-| paper | `#f4f5f9` | `#0b0c0e` | the page behind the cards |
+| paper | `#f6f7f9` | `#0b0c0e` | the page behind the cards |
 | surface / pane | `#ffffff` | `#16181c` / `#111216` | cards, the sidebar and the assistant |
-| ink / ink-2 / ink-3 | `#1b2036` / `#485069` / `#5f6782` | `#eceef2` / `#b3b7c1` / `#8b909b` | text, secondary, muted |
-| band | `#e6ebf7` to `#f4f5f9` | `#171a22` to `#0b0c0e` | the page band; ink text, `#4c5470` secondary |
+| surface-2 / surface-3 | `#f3f4f6` / `#e8eaee` | `#1c1e23` / `#25282e` | hover (a 3-5% luminance step), wells, skeletons |
+| ink / ink-2 / ink-3 | `#16181d` / `#3f4550` / `#5f6570` | `#eceef2` / `#b3b7c1` / `#8b909b` | text, secondary, muted (all at least 4.5:1 on surface and paper) |
+| band | `#ffffff` | `#171a22` | the page band, flat, with a bottom border |
 | primary / signal | `#2f5bd8` | `#2f6bff` / `#4d8dff` | the primary action, the current page and live state |
 | chart-bg | `#ffffff` | `#111216` | panels for signal plots and logs |
-| series 1-4 | blue, green, orange, violet | brighter versions | signal axes and the pipeline blocks |
+| series 1-4 | blue, green, orange, violet | brighter versions | chart series only; never decoration |
 | ok / warn / block | `#157347` / `#ad4209` / `#b42318` | `#4cc38a` / `#ff9a5c` / `#ff6b5e` | status, always with an icon and words |
 
 ## Type
@@ -47,7 +48,12 @@ antislop contrast script.
 
 ## Shape and depth
 
-- Corners: 5 px on tags, 7 px on controls, 10 px on cards. Cards have a faint shadow in light, none in dark.
+- Spacing, padding, gaps and element heights sit on a 4 px grid (controls 28/32/40 px, table rows 36 px). The only
+  exception is the 2 px nudge that centres a 16 px icon on a 20 px text line.
+- Corners are concentric: 4 px tags, 6 px controls, 8 px cards, 12 px panes (outer radius minus padding).
+- Surfaces are separated by 1 px borders, not shadows. Only floating layers (menus, dialogs, toasts) cast a shadow.
+- Type scale: 11, 12, 13, 14 (body, 20 px line), 16 and 20 px. Hierarchy comes from weight (600/500/400) and tone.
+- IDs and paths use `<CopyText>` (copy with a 1.5 s check); times use `<Time>` (relative, exact on hover).
 - Glow only on the pipeline block whose stage is training right now.
 
 ## Motion
@@ -71,21 +77,31 @@ entrances, and everything collapses to an instant change under `prefers-reduced-
 | Results rise in, staggered 50 ms | A finished job's answer arrives as one event, most important block first |
 | Sliding thumb on segmented controls and the chip-maker list | Confirms which option took the selection |
 | Dialogs scale in from 96 %, the drawer slides in from the right, both animate out | Shows where the layer came from and where it went |
-| Toasts spring up and slide away | Notice without interrupting; stacking reflows smoothly |
+| Toasts spring up bottom-right and slide away | Notice without interrupting; confirmations leave after 4 s, errors stay until dismissed |
 | Buttons press to 97 %, forward arrows nudge on hover | Tactile confirmation that a click registered, and a direction cue on the action that moves you on |
 | Three-dot wave while the assistant thinks | Waiting has a visible cause |
 | Drop zone border marches while a file is dragged over | Says "let go here" before you drop |
+| On Home, the three sensor traces scroll past the model window and a dot travels between pipeline chips | The one loop outside a running job: it shows, without words, what the product does. It stops under reduced motion |
 | Pipeline blocks rise in one after another, connectors draw in, a pulse travels between blocks while training runs | The pipeline reads as one flow from recording to output, and you see when it is being rebuilt |
 | Title bar progress sweep and elapsed clock | A run is in progress somewhere, visible from every view |
 | Console lines slide in, with a blinking caret on the newest line | Output arrives the way it is produced; the caret means the run is still writing |
-| The sidebar's current-page bar and the band's tab highlight slide to the new page | Shows where you moved in the project |
+| The sidebar's current-page bar and the band's tab underline slide to the new page | Shows where you moved in the project |
 | Choosing a recording swaps the signal panel with a short rise | Confirms which recording the big plot now shows |
 | Comparison and budget bars grow from zero once, staggered 40 ms | Ranks read top to bottom, and "used of available" reads as a share before the numbers do |
 
 ## Layout
 
-- **Workspaces** at `#/`: the list of projects and New workspace. Nothing is preloaded: no example objectives
-  and no demo data in the interface.
+- **Product page** at `#/`: what TarangML is, for someone who has not used it. Sticky nav, hero with a live
+  product window (the real signal component), the chip makers from the catalog, before/after, a six-step tour that
+  advances every 6 s until the reader takes over, features, FAQ and a closing call to action. Every "Try now" goes
+  to `#/new`. Counts come from the API; illustrations carry labels and are marked "Example", never invented numbers.
+- **Create** at `#/new`: one full page, not a modal. The objective (checked on blur, at least six words), an
+  optional name, and a live "a good objective mentions" list. Creating opens the Brief, where any unclear point
+  becomes one question. What was typed is kept if creation fails.
+- **Home** at `#/home`: the app's start. Continue the last workspace or start a new one; recent workspaces with a
+  six-segment progress bar; and "This computer" (chips you can build, assistant, chooser, catalog version).
+- **Workspaces** at `#/workspaces`: the full, searchable list. Nothing is preloaded: no example objectives and no
+  demo data in the interface.
 - **Project** at `#/w/<id>/<page>`: the sidebar on the left (project switcher, Dashboard, then the six steps
   numbered 1 to 6 on a line that turns green as steps finish: Brief, Targets, Data, Training with Pipeline
   design under it, Benchmark, Deployment; then Runs and Decision log), a top bar (breadcrumb, Target chip, live run with pause and stop, search, inbox, console and

@@ -29,6 +29,37 @@ export const CONNECTIVITY: Record<string, string> = {
 
 export const PRIORITY: Record<string, string> = { battery: "Battery life", cost: "Low cost", speed: "Speed" };
 
+/** What answered: the text assistant chosen in Settings. */
+export const PROVIDER_LABEL: Record<string, string> = {
+  off: "Rules only",
+  anthropic_api: "Claude API",
+  gemini_api: "Gemini API",
+  claude_code: "Claude Code",
+  claude_chat: "Claude chat",
+};
+
+/** Who made a logged decision. */
+export const SOURCE_LABEL: Record<string, string> = {
+  rules: "Rules",
+  learned_rule: "Learned rule",
+  jev: "Jev",
+  gemini: "Gemini",
+  anthropic_api: "Claude API",
+  claude_code: "Claude Code",
+  claude_chat: "Claude chat",
+  user: "You",
+  default: "Default",
+};
+
+/** Exact local time with its zone, for the hover text next to a relative time. */
+export function exactTime(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const zone = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${zone ? ` ${zone}` : ""}`;
+}
+
 export function relativeTime(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
   if (diff < 60) return "just now";

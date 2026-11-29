@@ -72,18 +72,18 @@ function RunStatus({ job }: { job: Job }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: DURATION.base, ease: EASE_OUT }}
-      className="flex h-8 min-w-0 items-center gap-2 rounded-[8px] border border-line bg-pane pl-2.5 pr-1"
+      className="flex h-8 min-w-0 items-center gap-2 rounded-[8px] border border-line bg-pane pl-3 pr-1"
     >
       {paused ? <Pause size={12} weight="fill" className="flex-none text-warn" /> : <span className="spinner !h-3 !w-3 !border-[1.5px]" />}
       <Link
         href={viewPath(ws.pid, "runs")}
-        className="hidden min-w-0 max-w-[260px] truncate text-left text-[12.5px] md:block"
+        className="hidden min-w-0 max-w-[260px] truncate text-left text-[13px] md:block"
         title="Open in Runs"
       >
         <span className="font-medium">{JOB_TITLES[job.kind] ?? job.kind}</span>
         <span className="text-ink-3"> · {job.status === "paused" ? "Paused" : job.step || "Starting"}</span>
       </Link>
-      <span className="flex-none font-mono text-[11.5px] text-ink-3">{elapsed}</span>
+      <span className="flex-none font-mono text-[12px] text-ink-3">{elapsed}</span>
       {job.status === "queued" || job.status === "running" ? (
         <Hint label="Pause after the current step">
           <button type="button" className="icon-btn !h-6 !w-6" aria-label="Pause" onClick={() => go("pause")} disabled={action.busy}>
@@ -138,7 +138,7 @@ function Inbox() {
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                   transition={SPRING}
-                  className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 font-mono text-[10px] font-medium text-on-ink"
+                  className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-medium tabular-nums text-on-primary"
                 >
                   {count}
                 </motion.span>
@@ -153,7 +153,7 @@ function Inbox() {
           sideOffset={8}
           className="anim-popover z-50 w-[min(360px,calc(100vw-24px))] rounded-[12px] border border-line bg-pane shadow-float"
         >
-          <div className="flex items-center border-b border-line px-4 py-2.5">
+          <div className="flex items-center border-b border-line px-4 py-2">
             <span className="text-[13px] font-semibold">Inbox</span>
             <span className="ml-auto text-[12px] text-ink-3">{count ? `${count} waiting` : "Nothing waiting"}</span>
           </div>
@@ -162,7 +162,7 @@ function Inbox() {
               <CheckCircle size={16} className="text-ok" /> Every review is approved and every setting confirmed.
             </div>
           ) : (
-            <ul className="max-h-[60vh] overflow-auto p-1.5">
+            <ul className="max-h-[60vh] overflow-auto p-1">
               {failed ? (
                 <li>
                   <Link
@@ -171,7 +171,7 @@ function Inbox() {
                       panel.selectJob(failed.id);
                       setOpen(false);
                     }}
-                    className="flex gap-2.5 rounded-[8px] px-2.5 py-2 hover:bg-surface-2"
+                    className="flex gap-2 rounded-[8px] px-3 py-2 hover:bg-surface-2"
                   >
                     <WarningCircle size={16} className="mt-0.5 flex-none text-block" />
                     <span className="min-w-0">
@@ -189,9 +189,9 @@ function Inbox() {
                       panel.showReview(r.stage);
                       setOpen(false);
                     }}
-                    className="flex w-full gap-2.5 rounded-[8px] px-2.5 py-2 text-left hover:bg-surface-2"
+                    className="flex w-full gap-2 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2"
                   >
-                    <span className="mt-1.5 h-2 w-2 flex-none rounded-full bg-warn" aria-hidden />
+                    <span className="mt-2 h-2 w-2 flex-none rounded-full bg-warn" aria-hidden />
                     <span className="min-w-0">
                       <span className="block text-[13px] font-medium">{r.title}</span>
                       <span className="block text-[12px] text-ink-3">
@@ -209,9 +209,9 @@ function Inbox() {
                       panel.setOpen(true);
                       setOpen(false);
                     }}
-                    className="flex w-full gap-2.5 rounded-[8px] px-2.5 py-2 text-left hover:bg-surface-2"
+                    className="flex w-full gap-2 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2"
                   >
-                    <span className="mt-1.5 h-2 w-2 flex-none rounded-full bg-ink-3" aria-hidden />
+                    <span className="mt-2 h-2 w-2 flex-none rounded-full bg-ink-3" aria-hidden />
                     <span className="min-w-0">
                       <span className="block text-[13px] font-medium">
                         {d.pending_decisions.length} unconfirmed {d.pending_decisions.length === 1 ? "setting" : "settings"}
@@ -245,7 +245,7 @@ function TargetButton() {
   return (
     <Link
       href={viewPath(ws.pid, "targets")}
-      className="hidden h-8 min-w-0 max-w-[220px] items-center gap-2 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] hover:border-line-strong md:flex"
+      className="hidden h-8 min-w-0 max-w-[220px] items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] hover:border-line-strong md:flex"
       title="Open Targets"
     >
       <Cpu size={14} className="flex-none text-ink-3" />
@@ -278,14 +278,14 @@ export function TitleBar() {
         )
       ) : null}
       {!ws || !wide || !panel.railOpen ? (
-        <Link href="/" className="flex flex-none items-center gap-2 rounded-[6px] px-1 py-1" aria-label="tinyml, all workspaces">
+        <Link href="/home" className="flex flex-none items-center gap-2 rounded-[6px] px-1 py-1" aria-label="TarangML home">
           <Mark />
-          <span className={cx("text-[15px] font-semibold tracking-[-0.01em]", ws && "hidden sm:inline")}>tinyml</span>
+          <Wordmark className={cx(ws && "hidden sm:inline")} />
         </Link>
       ) : null}
       {ws ? (
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
-          <Link href="/" className="hidden flex-none text-ink-3 hover:text-ink md:block">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px]">
+          <Link href="/workspaces" className="hidden flex-none text-ink-3 hover:text-ink md:block">
             Workspaces
           </Link>
           <CaretRight size={11} className="hidden flex-none text-ink-3 md:block" />
@@ -301,12 +301,12 @@ export function TitleBar() {
         <button
           type="button"
           onClick={() => panel.setPalette(true)}
-          className="hidden h-8 items-center gap-2 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink-3 hover:border-line-strong hover:text-ink xl:flex"
+          className="hidden h-8 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink-3 hover:border-line-strong hover:text-ink xl:flex"
           aria-label="Search and run commands"
         >
           <MagnifyingGlass size={14} />
           Search or run
-          <kbd className="kbd !text-[10.5px]">⌘K</kbd>
+          <kbd className="kbd !text-[11px]">⌘K</kbd>
         </button>
         <button type="button" className="icon-btn xl:hidden" aria-label="Search and run commands" onClick={() => panel.setPalette(true)}>
           <MagnifyingGlass size={17} />
@@ -369,11 +369,20 @@ export function TitleBar() {
   );
 }
 
+/** "Tarang" is Sanskrit for wave; the name is set with ML in the accent weight. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cx("text-[14px] font-semibold tracking-[-0.01em]", className)}>
+      Tarang<span className="text-signal-text">ML</span>
+    </span>
+  );
+}
+
 export function Mark() {
   return (
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden className="flex-none">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden className="flex-none">
       <rect width="32" height="32" rx="8" fill="var(--primary)" />
-      <path d="M5 17h5l3-8 4 14 3-10 2 4h5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M4 16c2-5.5 4-5.5 6 0s4 5.5 6 0 4-5.5 6 0 4 5.5 6 0" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -434,11 +443,11 @@ export function Switcher({
                   type="button"
                   onClick={() => onPick(p.id)}
                   className={cx(
-                    "flex w-full flex-col gap-0.5 rounded-[8px] px-3 py-2.5 text-left hover:bg-surface-2",
+                    "flex w-full flex-col gap-1 rounded-[8px] px-3 py-2 text-left hover:bg-surface-2",
                     p.id === currentPid && "bg-surface-2",
                   )}
                 >
-                  <span className="line-clamp-1 text-[13.5px] font-medium">{p.name}</span>
+                  <span className="line-clamp-1 text-[14px] font-medium">{p.name}</span>
                   <span className="text-[12px] text-ink-3">
                     {[recipeTitle(p.spec?.recipe), STATUS_WORDS[p.status] ?? p.status, `updated ${relativeTime(p.updated_at)}`]
                       .filter(Boolean)

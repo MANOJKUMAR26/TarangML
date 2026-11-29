@@ -4,17 +4,8 @@ import { api, errorMessage } from "../api";
 import { toast } from "../components/Toast";
 import { Callout, Empty, PageHeader, SectionTitle, Status, cx } from "../components/ui";
 import { historyTabs, useOptionalWorkspace } from "../data";
-import { pct } from "../format";
+import { pct, SOURCE_LABEL } from "../format";
 import type { Decision, LearnedRule } from "../types";
-
-const SOURCE: Record<string, string> = {
-  rules: "Rules",
-  learned_rule: "Learned rule",
-  claude_code: "Claude Code",
-  claude_chat: "Claude chat",
-  user: "You",
-  default: "Default",
-};
 
 export function Decisions({ pid: given = null, embedded = false }: { pid?: string | null; embedded?: boolean }) {
   const ws = useOptionalWorkspace();
@@ -78,7 +69,7 @@ export function Decisions({ pid: given = null, embedded = false }: { pid?: strin
                   <td className="font-mono text-[12px]">{r.decision_key}</td>
                   <td>{r.answer}</td>
                   <td className="num">{pct(r.confidence)}</td>
-                  <td>{SOURCE[r.source] ?? r.source}</td>
+                  <td>{SOURCE_LABEL[r.source] ?? r.source}</td>
                   <td>
                     <select
                       aria-label={`Final choice for ${r.decision_type.replaceAll("_", " ")} ${r.decision_key}`}
@@ -115,9 +106,9 @@ export function Decisions({ pid: given = null, embedded = false }: { pid?: strin
         {rules.data?.length ? (
           <ul className="panel divide-y divide-line">
             {rules.data.map((r) => (
-              <li key={`${r.decision_type}-${r.decision_key}`} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2.5 text-[13.5px]">
+              <li key={`${r.decision_type}-${r.decision_key}`} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 text-[14px]">
                 <span>{r.decision_type.replaceAll("_", " ")}</span>
-                <span className="font-mono text-[12.5px]">{r.decision_key}</span>
+                <span className="font-mono text-[13px]">{r.decision_key}</span>
                 <span className="font-medium">always {r.choice}</span>
                 <span className="ml-auto text-ink-3">{r.support} corrections</span>
               </li>

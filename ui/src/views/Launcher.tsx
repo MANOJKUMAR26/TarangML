@@ -1,27 +1,19 @@
 import { FolderSimplePlus, MagnifyingGlass, Plus } from "@phosphor-icons/react";
-import { useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
-import { api, errorMessage } from "../api";
-import { Button, Callout, Empty, Modal, PageHeader } from "../components/ui";
-import { keys, useAction, useProjects, useRecipes, viewPath } from "../data";
-import { relativeTime } from "../format";
+import { useMemo, useState } from "react";
+import { Link } from "wouter";
+import { errorMessage } from "../api";
+import { Callout, Empty, PageHeader, Time } from "../components/ui";
+import { useProjects, useRecipes, viewPath } from "../data";
 import { DURATION, EASE_OUT, useDelayed } from "../motion";
 import { STATUS_WORDS } from "../shell/TitleBar";
-import type { Project } from "../types";
 
-export function Launcher({ startCreating = false }: { startCreating?: boolean }) {
+export function Launcher() {
   const projects = useProjects();
   const recipes = useRecipes();
   const calm = useReducedMotion();
-  const [creating, setCreating] = useState(startCreating);
   const [query, setQuery] = useState("");
   const showLoading = useDelayed(projects.isPending);
-
-  useEffect(() => {
-    setCreating(startCreating);
-  }, [startCreating]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -36,9 +28,9 @@ export function Launcher({ startCreating = false }: { startCreating?: boolean })
         title="Workspaces"
 
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-            New workspace
-          </Button>
+          <Link href="/new" className="btn btn-primary">
+            <Plus size={16} weight="bold" /> New workspace
+          </Link>
         }
       />
 
@@ -57,16 +49,16 @@ export function Launcher({ startCreating = false }: { startCreating?: boolean })
           icon={FolderSimplePlus}
           title="No workspaces yet"
           action={
-            <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-              New workspace
-            </Button>
+            <Link href="/new" className="btn btn-primary">
+              <Plus size={16} weight="bold" /> New workspace
+            </Link>
           }
         >
           Start with an objective. Add recordings on the Data page.
         </Empty>
       ) : (
         <section className="panel overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+          <div className="flex items-center gap-3 border-b border-line px-4 py-2">
             <span className="text-[13px] font-semibold">Recent</span>
             <span className="text-[12px] text-ink-3">{projects.data.length} workspaces</span>
             <label className="relative ml-auto w-[min(260px,50%)]">
@@ -104,11 +96,13 @@ export function Launcher({ startCreating = false }: { startCreating?: boolean })
                         <Link href={viewPath(p.id, "dashboard")} className="line-clamp-1 font-medium hover:underline">
                           {p.description}
                         </Link>
-                        <div className="font-mono text-[11.5px] text-ink-3">{p.id}</div>
+                        <div className="font-mono text-[12px] tabular-nums text-ink-3">{p.id}</div>
                       </td>
                       <td className="whitespace-nowrap text-ink-2">{recipeTitle(p.spec?.recipe)}</td>
                       <td className="whitespace-nowrap text-ink-2">{STATUS_WORDS[p.status] ?? p.status}</td>
-                      <td className="whitespace-nowrap text-ink-3">{relativeTime(p.updated_at)}</td>
+                      <td className="whitespace-nowrap text-ink-3">
+                        <Time iso={p.updated_at} />
+                      </td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -119,70 +113,6 @@ export function Launcher({ startCreating = false }: { startCreating?: boolean })
           )}
         </section>
       )}
-
-      <NewWorkspace open={creating} onOpenChange={setCreating} />
     </div>
-  );
-}
-
-function NewWorkspace({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const client = useQueryClient();
-  const [, navigate] = useLocation();
-  const action = useAction();
-  const [text, setText] = useState("");
-
-  const create = () =>
-    action.run(async () => {
-      const res = await api<{ project: Project }>("/projects", { json: { description: text.trim() } });
-      await client.invalidateQueries({ queryKey: keys.projects });
-      onOpenChange(false);
-      setText("");
-      navigate(viewPath(res.project.id, "dashboard"));
-    });
-
-  return (
-    <Modal
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (!o && window.location.hash.startsWith("#/new")) navigate("/", { replace: true });
-      }}
-      title="New workspace"
-      description="Describe what the device should detect. The use case and limits are read from it, and you can change them on the Brief page."
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (text.trim()) create();
-        }}
-      >
-        <label htmlFor="objective" className="mb-1.5 block text-[13px] font-medium">
-          Objective
-        </label>
-        <textarea
-          id="objective"
-          autoFocus
-          className="field-input min-h-[120px] resize-y text-[14px] leading-relaxed"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && text.trim()) create();
-          }}
-          aria-describedby="objective-help"
-        />
-        <p id="objective-help" className="mt-1.5 text-[12.5px] text-ink-3">
-          What it should detect, its power source and radio, and a budget per chip.
-        </p>
-        <div className="mt-5 flex items-center justify-end gap-2">
-          <span className="mr-auto text-[12px] text-ink-3">
-            <span className="kbd">⌘</span> <span className="kbd">Enter</span>
-          </span>
-          <Button onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" variant="primary" busy={action.busy} disabled={!text.trim()}>
-            Create workspace
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 }

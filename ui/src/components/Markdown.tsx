@@ -63,13 +63,13 @@ export function Markdown({ text }: { text: string }) {
       );
     else if (line.startsWith("## "))
       out.push(
-        <h3 key={i} className="mt-4 text-[15px] font-semibold">
+        <h3 key={i} className="mt-4 text-[14px] font-semibold">
           {inline(line.slice(3))}
         </h3>,
       );
     else if (line.startsWith("# "))
       out.push(
-        <h2 key={i} className="mt-2 text-[17px] font-semibold">
+        <h2 key={i} className="mt-2 text-[16px] font-semibold">
           {inline(line.slice(2))}
         </h2>,
       );
@@ -81,7 +81,7 @@ export function Markdown({ text }: { text: string }) {
       );
     else
       out.push(
-        <p key={i} className="my-1.5">
+        <p key={i} className="my-2">
           {inline(line)}
         </p>,
       );
@@ -93,5 +93,5 @@ export function Markdown({ text }: { text: string }) {
         {(code as string[]).join("\n")}
       </pre>,
     );
-  return <div className="text-[13.5px] leading-relaxed">{out}</div>;
+  return <div className="text-[14px] leading-relaxed">{out}</div>;
 }

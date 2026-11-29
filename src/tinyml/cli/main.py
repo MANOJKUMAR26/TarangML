@@ -273,7 +273,7 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = typer.
     import uvicorn
 
     url = f"http://{host}:{port}"
-    console.print(f"tinyml {__version__} on [bold]{url}[/bold]  (workspace: {workspace()})")
+    console.print(f"TarangML {__version__} on [bold]{url}[/bold]  (workspace: {workspace()})")
     if open_browser:
         webbrowser.open(url)
     uvicorn.run("tinyml.api.app:app", host=host, port=port, log_level="warning")

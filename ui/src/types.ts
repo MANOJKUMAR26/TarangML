@@ -305,9 +305,47 @@ export interface Recipe {
   };
 }
 
+export type LlmProvider = "off" | "anthropic_api" | "gemini_api" | "claude_code" | "claude_chat";
+
 export interface Settings {
-  assistant: { provider: "off" | "claude_code" | "claude_chat" };
+  assistant: {
+    provider: LlmProvider;
+    jev_enabled: boolean;
+    jev_base_url: string;
+    jev_model: string;
+    jev_stand_in: "" | "gemini";
+    anthropic_models: Record<string, string>;
+    gemini_models: Record<string, string>;
+    llm_as_chooser: boolean;
+    cutoffs: Record<string, number>;
+  };
   review_gates: boolean;
+}
+
+/** GET /api/ai/status. Keys are never returned, only whether one is present. */
+export interface AiProviderStatus {
+  provider?: LlmProvider;
+  configured: boolean;
+  key_present?: boolean;
+  models?: Record<string, string>;
+  version?: string | null;
+  circuit?: "open" | "closed";
+  last_error?: string | null;
+  manual?: boolean;
+}
+
+export interface AiStatus {
+  jev: AiProviderStatus & {
+    enabled: boolean;
+    base_url: string | null;
+    model: string | null;
+    pinned: boolean;
+    stand_in: "gemini" | null;
+  };
+  llm: AiProviderStatus;
+  /** Whether each provider's key is present; never the key. */
+  keys?: Record<string, boolean>;
+  ai_off: boolean;
 }
 
 export interface DoctorChip {

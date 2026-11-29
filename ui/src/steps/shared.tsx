@@ -55,7 +55,7 @@ export function RunningBanner({ job, text }: { job: Job; text: string }) {
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: DURATION.base, ease: EASE_OUT }}
-      className="mb-5 overflow-hidden rounded-[10px] border border-signal/50 bg-signal-wash"
+      className="mb-5 overflow-hidden rounded-[8px] border border-signal/50 bg-signal-wash"
     >
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         {paused ? <Pause size={16} weight="fill" className="text-warn" /> : <span className="spinner" />}
@@ -65,7 +65,7 @@ export function RunningBanner({ job, text }: { job: Job; text: string }) {
           </div>
           <div className="truncate text-[13px] text-ink-2">{job.step || "Starting…"}</div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {job.status === "queued" || job.status === "running" ? (
             <Button size="sm" icon={Pause} busy={action.busy} onClick={() => action.run(() => control(job.id, "pause"))}>
               Pause

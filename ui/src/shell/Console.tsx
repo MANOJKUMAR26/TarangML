@@ -3,9 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { toast } from "../components/Toast";
-import { Button, Confirm, Status, cx } from "../components/ui";
+import { Button, Confirm, cx, Status, Time } from "../components/ui";
 import { ACTIVE, JOB_TITLES, useAction, usePanel, useWorkspace } from "../data";
-import { local, relativeTime } from "../format";
+import { local } from "../format";
 import { DURATION, EASE_OUT } from "../motion";
 import type { Job } from "../types";
 
@@ -119,13 +119,13 @@ export function Console() {
           type="button"
           onClick={() => panel.setConsoleOpen(!open)}
           aria-expanded={open}
-          className="flex items-center gap-1.5 rounded px-1 text-[12.5px] font-medium text-ink-2 hover:text-ink"
+          className="flex items-center gap-2 rounded px-1 text-[13px] font-medium text-ink-2 hover:text-ink"
         >
           <TerminalWindow size={15} />
           Output
         </button>
         {job ? (
-          <span className="flex min-w-0 items-center gap-2 text-[12.5px]">
+          <span className="flex min-w-0 items-center gap-2 text-[13px]">
             <span className="text-ink-3">·</span>
             <span className="truncate">{JOB_TITLES[job.kind] ?? job.kind}</span>
             <AnimatePresence mode="popLayout" initial={false}>
@@ -139,10 +139,10 @@ export function Console() {
                 <Status tone={tone}>{label}</Status>
               </motion.span>
             </AnimatePresence>
-            <span className="hidden text-ink-3 sm:inline">{live ? "" : relativeTime(job.updated_at)}</span>
+            <span className="hidden text-ink-3 sm:inline">{live ? "" : <Time iso={job.updated_at} />}</span>
           </span>
         ) : (
-          <span className="text-[12.5px] text-ink-3">No runs yet</span>
+          <span className="text-[13px] text-ink-3">No runs yet</span>
         )}
         <span className="ml-auto flex items-center gap-1">
           {open && job && (job.status === "queued" || job.status === "running") ? (

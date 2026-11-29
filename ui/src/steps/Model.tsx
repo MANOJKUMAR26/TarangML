@@ -42,9 +42,9 @@ function Rules({ text }: { text: string }) {
   return (
     <div>
       <p className="text-ink-2">The device follows these rules:</p>
-      <ol className="mt-2 space-y-1.5">
+      <ol className="mt-2 space-y-2">
         {rules[2].split("; ").map((r, i) => (
-          <li key={i} className="flex gap-2.5 rounded-[6px] bg-surface-2 px-3 py-2 font-mono text-[12.5px]">
+          <li key={i} className="flex gap-2 rounded-[6px] bg-surface-2 px-3 py-2 font-mono text-[13px]">
             <span className="text-ink-3">{i + 1}</span>
             {r}
           </li>
@@ -91,7 +91,7 @@ export function ModelStep() {
   const goal = task === "anomaly" ? recipe?.targets.anomaly.detection_rate : recipe?.targets.classification.accuracy;
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader
         title="Training"
         lede="Methods are tried from simplest to most complex and tested on recordings held back from training."
@@ -243,9 +243,9 @@ function ChosenModel({ c, tr }: { c: Candidate; tr: Training }) {
   const det = c.details ?? {};
   return (
     <section className="panel overflow-hidden" aria-labelledby="chosen-title">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-2/60 px-5 py-2.5 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-2/60 px-5 py-2 text-[13px]">
         <span className="font-medium">{c.id === tr.recommended ? "Recommended and in use" : "In use"}</span>
-        <span className="ml-auto flex gap-1.5">
+        <span className="ml-auto flex gap-2">
           <Status>{KIND[c.rung] ?? "Other"}</Status>
           <Status tone={c.passed ? "ok" : "warn"}>{c.passed ? "Meets the target" : "Below the target"}</Status>
         </span>
@@ -255,12 +255,12 @@ function ChosenModel({ c, tr }: { c: Candidate; tr: Training }) {
           <h2 id="chosen-title" className="text-[20px] font-semibold">
             {title(c)}
           </h2>
-          <p className="mt-0.5 font-mono text-[12.5px] text-ink-3">{det.setting || c.note}</p>
+          <p className="mt-0.5 font-mono text-[13px] text-ink-3">{det.setting || c.note}</p>
           {det.what ? <p className="mt-3">{det.what}</p> : null}
-          <h3 className="mb-1.5 mt-5 text-[13.5px] font-semibold">How it decides</h3>
+          <h3 className="mb-2 mt-5 text-[14px] font-semibold">How it decides</h3>
           <Rules text={det.explanation || tr.explanation} />
           {det.why ? (
-            <p className="mt-4 border-l-2 border-signal pl-3 text-[13.5px] text-ink-2">
+            <p className="mt-4 border-l-2 border-signal pl-3 text-[14px] text-ink-2">
               <span className="font-medium text-ink">Why this one: </span>
               {det.why}
             </p>
@@ -283,10 +283,10 @@ function ChosenModel({ c, tr }: { c: Candidate; tr: Training }) {
           </dl>
           {det.features?.length ? (
             <div className="mt-4">
-              <div className="mb-1.5 text-[12.5px] text-ink-3">Measurements it looks at ({det.features.length})</div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="mb-2 text-[13px] text-ink-3">Measurements it looks at ({det.features.length})</div>
+              <div className="flex flex-wrap gap-2">
                 {det.features.map((f) => (
-                  <span key={f} className="rounded-[4px] border border-line px-2 py-0.5 text-[12px] text-ink-2">
+                  <span key={f} className="rounded-[4px] border border-line px-2 py-0 text-[12px] text-ink-2">
                     {f}
                   </span>
                 ))}
@@ -303,8 +303,8 @@ function TestingDetails({ tr, task, candidates }: { tr: Training; task: Task; ca
   const score = (v: number | null | undefined) => (v == null ? "–" : task === "anomaly" ? num(v, 3) : pct(v, 1));
   return (
     <section className="panel px-5 py-4">
-      <h2 className="mb-2 text-[15px] font-semibold">How it was tested</h2>
-      <div className="max-w-[80ch] space-y-3 text-[13.5px] text-ink-2">
+      <h2 className="mb-2 text-[14px] font-semibold">How it was tested</h2>
+      <div className="max-w-[80ch] space-y-3 text-[14px] text-ink-2">
         <p>
           Split: {tr.split}. {num(tr.train_windows)} training windows and {num(tr.test_windows)} test windows
           {tr.validation_fault_windows
@@ -322,7 +322,7 @@ function TestingDetails({ tr, task, candidates }: { tr: Training; task: Task; ca
           const det = c.details!;
           return (
             <div key={c.id} className="mt-5">
-              <h3 className="text-[13.5px] font-semibold">
+              <h3 className="text-[14px] font-semibold">
                 {det.title}
                 {det.settings_tried && det.settings_tried > det.settings!.length ? (
                   <span className="font-normal text-ink-3">
@@ -400,7 +400,7 @@ function Results({ tr, c, task }: { tr: Training; c: Candidate | undefined; task
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {matrix ? (
           <section className="panel min-w-0 px-5 py-4" aria-labelledby="cm-title">
-            <h2 id="cm-title" className="text-[15px] font-semibold">
+            <h2 id="cm-title" className="text-[14px] font-semibold">
               Confusion matrix <span className="font-normal text-ink-3">· test set</span>
             </h2>
             <p className="mb-3 text-[13px] text-ink-2">Rows are what happened, columns what the model answered.</p>
@@ -408,7 +408,7 @@ function Results({ tr, c, task }: { tr: Training; c: Candidate | undefined; task
           </section>
         ) : null}
         <section className="panel min-w-0 overflow-hidden" aria-labelledby="metrics-title">
-          <h2 id="metrics-title" className="border-b border-line px-5 py-3 text-[15px] font-semibold">
+          <h2 id="metrics-title" className="border-b border-line px-5 py-3 text-[14px] font-semibold">
             Metrics <span className="font-normal text-ink-3">· test set</span>
           </h2>
           <table className="data-table">
@@ -425,7 +425,7 @@ function Results({ tr, c, task }: { tr: Training; c: Candidate | undefined; task
       </div>
       {hasHist ? (
         <section className="panel px-5 py-4" aria-labelledby="hist-title">
-          <h2 id="hist-title" className="text-[15px] font-semibold">
+          <h2 id="hist-title" className="text-[14px] font-semibold">
             Most useful measurement
           </h2>
           <p className="mb-3 text-[13px] text-ink-2">{cap(viz.feature_label)}, for each kind of data.</p>
@@ -463,7 +463,7 @@ function Methods({
     <div className="space-y-4">
       {trained.length ? (
         <section className="panel px-4 py-4" aria-labelledby="methods-chart">
-          <h2 id="methods-chart" className="mb-1 px-2 text-[15px] font-semibold">
+          <h2 id="methods-chart" className="mb-1 px-2 text-[14px] font-semibold">
             {task === "anomaly" ? "Faults caught on unseen recordings" : "Recognised on unseen recordings"}
           </h2>
           <BarList
@@ -502,18 +502,18 @@ function Methods({
               return (
                 <tr key={c.id} className={cx(!!c.selected && "bg-signal-wash/50")}>
                   <td className="min-w-[220px]">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{title(c)}</span>
                       <Status>{KIND[c.rung] ?? "Other"}</Status>
                       {c.id === tr.recommended ? <Status tone="signal">Recommended</Status> : null}
                     </div>
-                    <p className="mt-1 text-[12.5px] text-ink-2">{det.why || det.what || c.note}</p>
+                    <p className="mt-1 text-[13px] text-ink-2">{det.why || det.what || c.note}</p>
                   </td>
                   <td className="min-w-[200px]">
                     {c.artifact_path ? (
                       <>
                         <Status tone={c.passed ? "ok" : "warn"}>{c.passed ? "Meets target" : "Below target"}</Status>
-                        <p className="mt-1 text-[12.5px]">{resultLine(c, task)}</p>
+                        <p className="mt-1 text-[13px]">{resultLine(c, task)}</p>
                         {value != null && goal != null ? (
                           <div className="mt-2 max-w-[220px]">
                             <Meter value={value} goal={goal} passed={!!c.passed} />

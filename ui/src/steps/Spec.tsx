@@ -1,6 +1,6 @@
 import { ArrowRight, PencilSimple } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { api } from "../api";
 import { ActionBar, Button, Confirm, PageHeader, SectionTitle, Status } from "../components/ui";
@@ -50,12 +50,12 @@ export function Spec() {
   ];
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader title="Brief" />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Reveal className="panel min-w-0">
-          <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+          <div className="flex min-h-12 items-center gap-2 border-b border-line px-4 py-2">
             <h2 className="text-[13px] font-semibold">Objective</h2>
             {!editing ? (
               <Button size="sm" variant="ghost" icon={PencilSimple} className="ml-auto" onClick={() => setEditing(true)}>
@@ -104,13 +104,13 @@ export function Spec() {
         </Reveal>
 
         <Reveal order={1} className="panel min-w-0">
-          <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+          <div className="flex min-h-12 items-center gap-2 border-b border-line px-4 py-2">
             <h2 className="text-[13px] font-semibold">Derived specification</h2>
             {unconfirmed.size ? <Status tone="warn">{unconfirmed.size} unconfirmed</Status> : <Status tone="ok">Confirmed</Status>}
           </div>
           <dl className="spec-list px-4 py-1 text-[13px]">
             {rows.map(([key, label, value]) => (
-              <div key={key} className="contents">
+              <Fragment key={key}>
                 <dt>{label}</dt>
                 <dd className="flex items-center gap-2">
                   {value}
@@ -120,7 +120,7 @@ export function Spec() {
                     </button>
                   ) : null}
                 </dd>
-              </div>
+              </Fragment>
             ))}
           </dl>
         </Reveal>
@@ -150,7 +150,7 @@ export function Spec() {
       ) : null}
 
       {unconfirmed.size ? (
-        <p className="mt-4 text-[12.5px] text-ink-3">
+        <p className="mt-4 text-[13px] text-ink-3">
           Unconfirmed: {[...unconfirmed].map((k) => DECISION_FIELD[k] ?? k.replaceAll("_", " ")).join(", ")}. Confirm them in the assistant
           panel.
         </p>

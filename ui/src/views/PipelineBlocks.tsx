@@ -11,7 +11,6 @@ interface Block {
   id: "input" | "features" | "model" | "output";
   title: string;
   kind: string;
-  color: string;
   icon: ComponentType<{ size?: number; weight?: "fill" | "regular" | "bold" }>;
   rows: [string, ReactNode][];
   empty?: string;
@@ -44,7 +43,6 @@ export function usePipelineBlocks(): Block[] {
       id: "input",
       title: "Time-series input",
       kind: recipe?.sensor ? `${recipe.sensor} recordings` : "Sensor recordings",
-      color: "var(--series-1)",
       icon: Waveform,
       rows: [
         [`Axes${axes.length ? ` (${axes.length})` : ""}`, axes.length ? axes.join(", ") : "–"],
@@ -61,7 +59,6 @@ export function usePipelineBlocks(): Block[] {
       kind: recipe?.feature_families?.length
         ? recipe.feature_families.map((f) => (f === "time" ? "Time domain" : "Spectral")).join(" + ")
         : "Measurements",
-      color: "var(--series-3)",
       icon: Lightning,
       rows: [
         ["Used by the model", chosen?.details?.features?.length ? `${chosen.details.features.length} measurements` : "–"],
@@ -75,7 +72,6 @@ export function usePipelineBlocks(): Block[] {
       id: "model",
       title: chosen?.details?.title ?? "Model",
       kind: chosen ? "Chosen model" : "Not chosen yet",
-      color: "var(--series-4)",
       icon: Flask,
       rows: [
         ["Setting", chosen?.details?.setting ?? "–"],
@@ -89,7 +85,6 @@ export function usePipelineBlocks(): Block[] {
       id: "output",
       title: "Output",
       kind: spec?.task === "anomaly" ? "Anomaly detection" : "Classification",
-      color: "var(--series-2)",
       icon: SealCheck,
       rows: [[`Outputs${classes.length ? ` (${classes.length})` : ""}`, classes.length ? classes.join(", ") : "–"]],
       edit: { label: "Open Deployment", view: "deploy" },
@@ -121,18 +116,16 @@ export function PipelineBlocks({ compact }: { compact?: boolean }) {
                   live && b.id !== "output" && b.id !== "input" && "shadow-[var(--glow)]",
                 )}
               >
-                <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: b.color }} aria-hidden />
                 <div className="flex items-start gap-3 px-4 pb-2 pt-4">
                   <div className="min-w-0 grow">
-                    <div className="text-[11.5px] font-medium text-ink-3">{b.kind}</div>
-                    <h3 className="truncate text-[14.5px] font-semibold">{b.title}</h3>
+                    <div className="text-[12px] font-medium text-ink-3">{b.kind}</div>
+                    <h3 className="truncate text-[14px] font-semibold">{b.title}</h3>
                   </div>
                   <span
-                    className="grid h-9 w-9 flex-none place-items-center rounded-full text-white"
-                    style={{ background: b.color }}
+                    className="grid h-8 w-8 flex-none place-items-center rounded-[6px] border border-line bg-surface-2 text-ink-2"
                     aria-hidden
                   >
-                    <Icon size={17} weight="fill" />
+                    <Icon size={16} />
                   </span>
                 </div>
                 {b.empty ? (
@@ -142,16 +135,16 @@ export function PipelineBlocks({ compact }: { compact?: boolean }) {
                     {(compact ? b.rows.slice(0, 2) : b.rows).map(([k, v]) => (
                       <div key={k} className="border-t border-dashed border-line py-2 first:border-t-0">
                         <dt className="text-[12px] text-ink-3">{k}</dt>
-                        <dd className="m-0 break-words font-mono text-[12.5px]">{v}</dd>
+                        <dd className="m-0 break-words font-mono text-[13px]">{v}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
                 {!compact ? (
-                  <div className="mt-auto border-t border-line px-4 py-2.5">
+                  <div className="mt-auto border-t border-line px-4 py-2">
                     <Link
                       href={viewPath(ws.pid, b.edit.view)}
-                      className="inline-flex items-center gap-1 text-[12.5px] font-medium text-signal-text hover:underline"
+                      className="inline-flex items-center gap-1 text-[13px] font-medium text-signal-text hover:underline"
                     >
                       {b.edit.label}
                       <ArrowRight size={12} weight="bold" />

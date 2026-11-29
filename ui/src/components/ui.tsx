@@ -1,9 +1,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { CaretLeft, CaretRight, CheckCircle, Info, Prohibit, Warning, X } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Check, CheckCircle, Copy, Info, Prohibit, Warning, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from "react";
 import { Link } from "wouter";
+import { exactTime, relativeTime } from "../format";
 import { DURATION, EASE_OUT, SOFT_SPRING, SPRING } from "../motion";
 import type { Tagged } from "../types";
 
@@ -48,12 +49,59 @@ export function Hint({ label, children }: { label: ReactNode; children: ReactNod
       <Tooltip.Portal>
         <Tooltip.Content
           sideOffset={6}
-          className="anim-tooltip z-[70] max-w-xs rounded-[6px] bg-ink px-2.5 py-1.5 text-[12.5px] leading-snug text-on-ink shadow-float"
+          className="anim-tooltip z-[70] max-w-xs rounded-[6px] bg-ink px-3 py-2 text-[13px] leading-snug text-on-ink shadow-float"
         >
           {label}
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
+  );
+}
+
+/** "14 min ago", with the exact local time and zone on hover. */
+export function Time({ iso, prefix }: { iso: string; prefix?: string }) {
+  return (
+    <time dateTime={iso} title={exactTime(iso)} className="tabular-nums">
+      {prefix ? `${prefix} ` : ""}
+      {relativeTime(iso)}
+    </time>
+  );
+}
+
+/** Long IDs and paths keep their start and end: "prj_7110…6ebea". The full value is in the hover text. */
+export function middleEllipsis(value: string, max = 18) {
+  if (value.length <= max) return value;
+  const keep = Math.floor((max - 1) / 2);
+  return `${value.slice(0, keep)}\u2026${value.slice(-keep)}`;
+}
+
+/** An ID or code value with a copy button; the icon turns into a check for 1.5 s once copied. */
+export function CopyText({ value, max, className }: { value: string; max?: number; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard can be blocked outside a secure context; the value stays selectable */
+    }
+  };
+  return (
+    <span className={cx("inline-flex min-w-0 items-center gap-1", className)}>
+      <span className="truncate font-mono text-[12px] tabular-nums" title={value}>
+        {max ? middleEllipsis(value, max) : value}
+      </span>
+      <button
+        type="button"
+        onClick={copy}
+        className="grid h-6 w-6 flex-none place-items-center rounded-[4px] text-ink-3 hover:bg-surface-2 hover:text-ink"
+        aria-label={copied ? "Copied" : `Copy ${value}`}
+        title={copied ? "Copied" : "Copy"}
+      >
+        {copied ? <Check size={14} className="text-ok" /> : <Copy size={14} />}
+      </button>
+    </span>
   );
 }
 
@@ -96,12 +144,12 @@ export function Callout({
 }) {
   const { Icon, cls, icon } = CALLOUT[level];
   return (
-    <div className={cx("flex items-start gap-3 rounded-[8px] border px-3.5 py-3", cls)}>
+    <div className={cx("flex items-start gap-3 rounded-[8px] border px-4 py-3", cls)}>
       <Icon size={18} weight="fill" className={cx("mt-0.5 flex-none", icon)} />
       <div className="min-w-0 grow">
         {title ? <div className="font-medium">{title}</div> : null}
         {children ? <div className={cx("text-ink-2", !!title && "mt-0.5")}>{children}</div> : null}
-        {action ? <div className="mt-2.5 flex flex-wrap gap-2">{action}</div> : null}
+        {action ? <div className="mt-3 flex flex-wrap gap-2">{action}</div> : null}
       </div>
     </div>
   );
@@ -147,31 +195,27 @@ export function PageHeader({
 }) {
   const id = useId();
   return (
-    <header className="band -mx-4 mb-6 px-4 pb-5 pt-5 sm:-mx-6 sm:px-6">
+    <header className={cx("band -mx-4 mb-6 px-4 pt-5 sm:-mx-6 sm:px-6", tabs?.length ? "pb-0" : "pb-5")}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[76ch] grow basis-[420px]">
           {eyebrow ? <div className="mb-1 text-[12px] font-medium text-band-ink-2">{eyebrow}</div> : null}
-          <h1 className="text-[clamp(18px,1.9vw,22px)] font-semibold text-band-ink">{title}</h1>
-          {lede ? <p className="mt-1 text-[13.5px] text-band-ink-2">{lede}</p> : null}
+          <h1 className="text-[20px] font-semibold leading-7 text-band-ink">{title}</h1>
+          {lede ? <p className="mt-1 text-[14px] text-band-ink-2">{lede}</p> : null}
         </div>
         {actions ? <div className="band-actions ml-auto flex flex-wrap gap-2">{actions}</div> : null}
       </div>
       {stats ? <div className="@container mt-5">{stats}</div> : null}
       {tabs?.length ? (
-        <nav aria-label={`${title} sections`} className="-mx-1 mt-4 flex gap-1 overflow-x-auto px-1 pb-0.5">
+        <nav aria-label={`${title} sections`} className="-mb-px mt-4 flex gap-4 overflow-x-auto">
           {tabs.map((t) => {
             if (t.disabled)
               return (
-                <span
-                  key={t.label}
-                  aria-disabled
-                  className="flex h-8 flex-none items-center rounded-[7px] px-3 text-[13px] text-band-ink-2/60"
-                >
+                <span key={t.label} aria-disabled className="flex h-10 flex-none items-center text-[13px] text-band-ink-2/60">
                   {t.label}
                 </span>
               );
             const cls = cx(
-              "relative flex h-8 flex-none items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium",
+              "relative flex h-10 flex-none items-center gap-2 text-[13px] font-medium",
               t.current ? "text-ink" : "text-band-ink-2 hover:text-band-ink",
             );
             const body = (
@@ -180,12 +224,14 @@ export function PageHeader({
                   <motion.span
                     layoutId={`band-tab-${id}`}
                     transition={SPRING}
-                    className="absolute inset-0 rounded-[7px] bg-surface shadow-[0_0_0_1px_var(--line),var(--shadow-card)]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-primary"
                     aria-hidden
                   />
                 ) : null}
                 <span className="relative">{t.label}</span>
-                {t.count !== undefined ? <span className="relative font-mono text-[11px] opacity-70">{t.count}</span> : null}
+                {t.count !== undefined ? (
+                  <span className="relative rounded-full bg-surface-2 px-2 text-[11px] tabular-nums text-ink-2">{t.count}</span>
+                ) : null}
               </>
             );
             return t.onSelect ? (
@@ -208,10 +254,10 @@ export function PageHeader({
 export function StatCard({ label, value, sub, figure }: { label: string; value: ReactNode; sub?: ReactNode; figure?: ReactNode }) {
   return (
     <div className="@container panel min-w-0 text-ink">
-      <div className="flex min-h-[80px] items-center gap-4 px-3.5 py-3 @[200px]:px-4">
+      <div className="flex min-h-[80px] items-center gap-4 px-4 py-3 @[200px]:px-4">
         <div className="min-w-0 grow">
           <div className="truncate text-[12px] font-medium text-ink-3">{label}</div>
-          <div className="mt-0.5 truncate text-[18px] font-semibold tracking-[-0.01em] @[200px]:text-[20px]">{value}</div>
+          <div className="mt-0.5 truncate text-[16px] font-semibold tracking-[-0.01em] @[200px]:text-[20px]">{value}</div>
           {sub ? <div className="truncate text-[12px] text-ink-3">{sub}</div> : null}
         </div>
         {figure ? <div className="hidden flex-none @[240px]:block">{figure}</div> : null}
@@ -223,7 +269,7 @@ export function StatCard({ label, value, sub, figure }: { label: string; value: 
 export function SectionTitle({ title, hint, right }: { title: ReactNode; hint?: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h2 className="text-[15px] font-semibold">{title}</h2>
+      <h2 className="text-[14px] font-semibold">{title}</h2>
       {hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
       {right ? <div className="ml-auto flex items-center gap-2">{right}</div> : null}
     </div>
@@ -247,7 +293,7 @@ export function Disclosure({
       <button
         type="button"
         aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-[10px] px-4 py-3 text-left font-medium hover:bg-surface-2"
+        className="flex w-full items-center gap-2 rounded-[8px] px-4 py-3 text-left font-medium hover:bg-surface-2"
         onClick={() => {
           if (!open) onOpen?.();
           setOpen(!open);
@@ -298,7 +344,7 @@ export function Segmented<T extends string>({
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={cx(
-            "relative min-h-[30px] rounded-[5px] px-3 text-[13px] font-medium",
+            "relative min-h-8 rounded-[4px] px-3 text-[13px] font-medium",
             value === v ? "text-ink" : "text-ink-2 hover:text-ink",
           )}
         >
@@ -306,7 +352,7 @@ export function Segmented<T extends string>({
             <motion.span
               layoutId={`seg-${id}`}
               transition={SPRING}
-              className="absolute inset-0 rounded-[5px] bg-surface shadow-[0_0_0_1px_var(--line-strong)]"
+              className="absolute inset-0 rounded-[4px] bg-surface shadow-[0_0_0_1px_var(--line-strong)]"
               aria-hidden
             />
           ) : null}
@@ -333,7 +379,7 @@ export function Empty({
       <span className="mb-1 grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink-2">
         <Icon size={22} />
       </span>
-      <div className="text-[15px] font-semibold">{title}</div>
+      <div className="text-[14px] font-semibold">{title}</div>
       {children ? <div className="max-w-md text-ink-2">{children}</div> : null}
       {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
@@ -358,19 +404,23 @@ export function Meter({ value, goal, passed }: { value: number; goal: number; pa
 
 /** The sticky footer of a step: back to the previous step, a note on what comes next, and the main action. */
 export function ActionBar({ children, note, back }: { children?: ReactNode; note?: ReactNode; back?: { href: string; label: string } }) {
+  // The spacer pushes the bar to the bottom of short pages; on long pages the bar sticks while scrolling.
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
-      <div className="flex flex-wrap items-center gap-3">
-        {back ? (
-          <Link href={back.href} className="btn btn-ghost -ml-2 flex-none">
-            <CaretLeft size={14} weight="bold" /> {back.label}
-          </Link>
-        ) : null}
-        <div className="hidden min-w-0 grow basis-[200px] text-[13.5px] text-ink-2 sm:block">{note}</div>
-        <div className="grow sm:hidden" />
-        <div className="flex flex-wrap gap-2">{children}</div>
+    <>
+      <div className="min-h-8 grow" aria-hidden />
+      <div className="action-bar sticky bottom-0 z-10 -mx-4 border-t border-line bg-surface px-4 py-3 sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-3">
+          {back ? (
+            <Link href={back.href} className="btn btn-ghost -ml-2 flex-none">
+              <CaretLeft size={14} weight="bold" /> {back.label}
+            </Link>
+          ) : null}
+          <div className="hidden min-w-0 grow basis-[200px] text-[14px] text-ink-2 sm:block">{note}</div>
+          <div className="grow sm:hidden" />
+          <div className="flex flex-wrap gap-2">{children}</div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

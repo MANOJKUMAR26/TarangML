@@ -59,7 +59,7 @@ export function DataStep() {
   const pending = ws.needsApproval("data");
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader title="Data" stats={ds ? <DataStats /> : undefined} />
 
       {ds ? null : <Upload busy={busy} over={over} setOver={setOver} upload={upload} hasData={false} />}
@@ -137,7 +137,7 @@ function Upload({
         upload(e.dataTransfer.files);
       }}
       className={cx(
-        "group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] px-6 text-center transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
+        "group relative flex cursor-pointer flex-col items-center gap-2 rounded-[8px] px-6 text-center transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
         hasData ? "py-5" : "py-14",
         over ? "bg-signal-wash" : "bg-surface hover:bg-surface-2",
       )}
@@ -211,7 +211,7 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
           <section className="panel min-w-0 self-start">
             <div className="flex items-baseline gap-3 border-b border-line px-4 py-3">
               <h2 className="text-[14px] font-semibold">Samples</h2>
-              <span className="text-[12.5px] text-ink-3">two seconds of each label</span>
+              <span className="text-[13px] text-ink-3">two seconds of each label</span>
             </div>
             {samples.length ? (
               <div className="@container overflow-x-auto">
@@ -240,7 +240,7 @@ function DatasetDetails({ upload }: { upload: React.ReactNode }) {
                           <td>
                             <button
                               type="button"
-                              className="text-left font-mono text-[12.5px]"
+                              className="text-left font-mono text-[13px]"
                               onClick={() => setPicked(i)}
                               aria-pressed={on}
                             >

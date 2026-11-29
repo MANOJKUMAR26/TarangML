@@ -65,7 +65,7 @@ export function AssistantPanel() {
 function SectionLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-2 mt-5 flex items-center gap-2 first:mt-0">
-      <h2 className="text-[12.5px] font-semibold text-ink-2">{children}</h2>
+      <h2 className="text-[13px] font-semibold text-ink-2">{children}</h2>
       {right ? <div className="ml-auto flex items-center gap-2">{right}</div> : null}
     </div>
   );
@@ -151,9 +151,9 @@ function PanelBody({ onClose }: { onClose: () => void }) {
 
       <div ref={scroller} className="min-h-0 grow overflow-y-auto px-4 py-4 [overflow-anchor:none]">
         {!ws ? (
-          <div className="rounded-[10px] border border-dashed border-line-strong px-4 py-6 text-[13.5px] text-ink-2">
+          <div className="rounded-[8px] border border-dashed border-line-strong px-4 py-6 text-[14px] text-ink-2">
             <p className="font-medium text-ink">Review for each stage</p>
-            <p className="mt-1.5">Open a workspace to see its reviews.</p>
+            <p className="mt-2">Open a workspace to see its reviews.</p>
           </div>
         ) : (
           <>
@@ -180,13 +180,13 @@ function PanelBody({ onClose }: { onClose: () => void }) {
                   </motion.div>
                 </AnimatePresence>
                 {otherCards.length ? (
-                  <ul className="mt-2 divide-y divide-line rounded-[10px] border border-line">
+                  <ul className="mt-2 divide-y divide-line rounded-[8px] border border-line">
                     {otherCards.map((c) => (
                       <motion.li key={c.stage} layout="position" transition={SPRING}>
                         <button
                           type="button"
                           onClick={() => panel.setFocus(c.stage)}
-                          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] hover:bg-surface-2"
+                          className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px] hover:bg-surface-2"
                         >
                           <span
                             className={cx("h-2 w-2 flex-none rounded-full", c.status === "approved" ? "bg-ok" : "bg-warn")}
@@ -282,13 +282,13 @@ function PanelBody({ onClose }: { onClose: () => void }) {
             ask(draft);
           }}
         >
-          <div className="flex items-end gap-2 rounded-[8px] border border-line-strong bg-surface px-2 py-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+          <div className="flex items-end gap-2 rounded-[8px] border border-line-strong bg-surface px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
             <textarea
               rows={1}
               value={draft}
               aria-label="Ask the assistant"
               placeholder="Ask about this workspace"
-              className="max-h-36 min-h-[32px] grow resize-none bg-transparent px-1 py-1 text-[13.5px] outline-none placeholder:text-ink-3"
+              className="max-h-36 min-h-[32px] grow resize-none bg-transparent px-1 py-1 text-[14px] outline-none placeholder:text-ink-3"
               onChange={(e) => {
                 setDraft(e.target.value);
                 e.target.style.height = "auto";
@@ -318,7 +318,7 @@ function PanelBody({ onClose }: { onClose: () => void }) {
 
 function MessageView({ message }: { message: Message }) {
   if (message.who === "me") {
-    return <div className="ml-8 rounded-[10px] rounded-br-[3px] bg-ink px-3 py-2 text-[13.5px] text-on-ink">{message.text}</div>;
+    return <div className="ml-8 rounded-[8px] rounded-br-[3px] bg-ink px-3 py-2 text-[14px] text-on-ink">{message.text}</div>;
   }
   const who: Record<string, string> = {
     claude_code: "Claude Code",
@@ -328,9 +328,9 @@ function MessageView({ message }: { message: Message }) {
     error: "Error",
   };
   return (
-    <div className="mr-4 rounded-[10px] rounded-bl-[3px] border border-line bg-surface-2 px-3 py-2.5">
-      <div className="mb-1 text-[11.5px] font-medium text-ink-3">{who[message.source ?? ""] ?? "Assistant"}</div>
-      {message.source === "claude_code" ? <Markdown text={message.text} /> : <p className="text-[13.5px]">{message.text}</p>}
+    <div className="mr-4 rounded-[8px] rounded-bl-[3px] border border-line bg-surface-2 px-3 py-2">
+      <div className="mb-1 text-[12px] font-medium text-ink-3">{who[message.source ?? ""] ?? "Assistant"}</div>
+      {message.source === "claude_code" ? <Markdown text={message.text} /> : <p className="text-[14px]">{message.text}</p>}
       {message.prompt ? <PromptBox prompt={message.prompt} /> : null}
     </div>
   );
@@ -355,11 +355,11 @@ function PromptBox({ prompt }: { prompt: string }) {
         >
           <Copy size={13} /> Copy prompt
         </button>
-        <button type="button" className="text-[12.5px] text-ink-2 hover:underline" onClick={() => setOpen(!open)}>
+        <button type="button" className="text-[13px] text-ink-2 hover:underline" onClick={() => setOpen(!open)}>
           {open ? "Hide the prompt" : "Show the prompt"}
         </button>
       </div>
-      {open ? <pre className="code-block mt-2 max-h-56 whitespace-pre-wrap text-[11.5px]">{prompt}</pre> : null}
+      {open ? <pre className="code-block mt-2 max-h-56 whitespace-pre-wrap text-[12px]">{prompt}</pre> : null}
     </div>
   );
 }
@@ -385,17 +385,17 @@ function DecisionItem({ decision }: { decision: Decision }) {
     <div className="flex items-baseline gap-2">
       <span className="font-medium">{field}</span>
       {decision.decision_type === "column_role" ? <span className="font-mono text-[12px] text-ink-3">{decision.decision_key}</span> : null}
-      <span className="ml-auto font-mono text-[11.5px] text-ink-3">{Math.round(decision.confidence * 100)}% sure</span>
+      <span className="ml-auto font-mono text-[12px] text-ink-3">{Math.round(decision.confidence * 100)}% sure</span>
     </div>
   );
   if (decision.decision_type === "column_role" || decision.decision_type === "normal_label") {
     return (
-      <div className="px-3.5 py-3 text-[13px]">
+      <div className="px-4 py-3 text-[13px]">
         {head}
-        <p className="mt-0.5 text-[12.5px] text-ink-2">
+        <p className="mt-0.5 text-[13px] text-ink-2">
           Read as <span className="font-mono">{String(decision.answer).replaceAll("_", " ")}</span>.
         </p>
-        <Link href={stepPath(ws.pid, "data")} className="mt-1 inline-block text-[12.5px] font-medium underline underline-offset-2">
+        <Link href={stepPath(ws.pid, "data")} className="mt-1 inline-block text-[13px] font-medium underline underline-offset-2">
           Review in Dataset
         </Link>
       </div>
@@ -410,10 +410,10 @@ function DecisionItem({ decision }: { decision: Decision }) {
       await ws.refresh();
     });
   return (
-    <div className="px-3.5 py-3 text-[13px]">
+    <div className="px-4 py-3 text-[13px]">
       {head}
-      {decision.follow_up ? <p className="mt-0.5 text-[12.5px] text-ink-3">{decision.follow_up}</p> : null}
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      {decision.follow_up ? <p className="mt-0.5 text-[13px] text-ink-3">{decision.follow_up}</p> : null}
+      <div className="mt-2 flex flex-wrap gap-2">
         {decision.options.map((o) => (
           <button
             key={o}
@@ -421,7 +421,7 @@ function DecisionItem({ decision }: { decision: Decision }) {
             disabled={action.busy}
             onClick={() => choose(o)}
             className={cx(
-              "min-h-[30px] rounded-[6px] border px-2.5 text-[12.5px] font-medium",
+              "min-h-8 rounded-[6px] border px-3 text-[13px] font-medium",
               o === decision.answer ? "border-ink bg-ink text-on-ink" : "border-line-strong hover:bg-surface-2",
             )}
             title={o === decision.answer ? "Current value, not yet confirmed" : undefined}
