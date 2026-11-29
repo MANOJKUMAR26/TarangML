@@ -1,4 +1,4 @@
-import { ArrowClockwise, ArrowRight, Check, Cpu, Package, Play, Prohibit } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowRight, Check, Package, Play, Prohibit } from "@phosphor-icons/react";
 import { Link, useLocation } from "wouter";
 import { api } from "../api";
 import { useState } from "react";
@@ -27,7 +27,6 @@ export function Compare() {
       <div>
         <PageHeader title="Benchmark" />
         <Empty
-          icon={Cpu}
           title={`You chose one chip: ${ws.chipName(ws.singleChip)}`}
           action={
             <>
@@ -88,7 +87,7 @@ export function Compare() {
 
       {!d.chip_results.length ? (
         running ? null : (
-          <Empty icon={Cpu} title="Not tested yet" action={testButton}>
+          <Empty title="Not tested yet" action={testButton}>
             Press “Test on {count} chips”. Builds take a few seconds each, and chips with the same processor share one.
           </Empty>
         )

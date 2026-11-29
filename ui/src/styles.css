@@ -279,12 +279,6 @@
     transform: scale(0.97);
     transition-duration: 80ms;
   }
-  .btn .nudge {
-    transition: transform 200ms var(--ease-out);
-  }
-  .btn:hover:not(:disabled) .nudge {
-    transform: translateX(3px);
-  }
   .btn-primary {
     background: var(--primary);
     border-color: var(--primary);
@@ -718,6 +712,17 @@
   background: var(--signal);
   animation: caret 1s steps(1) infinite;
 }
+.signal-scroll {
+  animation: signal-scroll 32s linear infinite;
+}
+.signal-scroll[data-paused] {
+  animation-play-state: paused;
+}
+@keyframes signal-scroll {
+  to {
+    transform: translateX(-480px);
+  }
+}
 .drop-ants {
   animation: ants 600ms linear infinite;
 }
@@ -732,5 +737,8 @@
   }
   .trace-live {
     stroke-dasharray: none;
+  }
+  .signal-scroll {
+    animation: none !important;
   }
 }

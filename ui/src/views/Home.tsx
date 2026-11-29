@@ -1,4 +1,4 @@
-import { ArrowRight, FolderSimplePlus, Plus } from "@phosphor-icons/react";
+import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Link, useLocation } from "wouter";
@@ -90,7 +90,6 @@ function Recent({ projects, recent }: { projects: ReturnType<typeof useProjects>
         </ul>
       ) : !recent.length ? (
         <Empty
-          icon={FolderSimplePlus}
           title="No workspaces yet"
           action={
             <Link href="/new" className="btn btn-primary">

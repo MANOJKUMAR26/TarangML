@@ -1,11 +1,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { CaretLeft, CaretRight, Check, CheckCircle, Copy, Info, Prohibit, Warning, X } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useId, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from "react";
 import { Link } from "wouter";
 import { exactTime, relativeTime } from "../format";
-import { DURATION, EASE_OUT, SOFT_SPRING, SPRING } from "../motion";
+import { DURATION, TWEEN } from "../motion";
 import type { Tagged } from "../types";
 
 export function cx(...parts: (string | false | null | undefined)[]) {
@@ -174,10 +174,6 @@ export interface BandTab {
   count?: number;
 }
 
-/**
- * The page band: a dark strip across the top of every page with the title, the page's tabs and, on some
- * pages, summary cards. It separates the page's chrome from its working content.
- */
 export function PageHeader({
   eyebrow,
   title,
@@ -195,43 +191,41 @@ export function PageHeader({
 }) {
   const id = useId();
   return (
-    <header className={cx("band -mx-4 mb-6 px-4 pt-5 sm:-mx-6 sm:px-6", tabs?.length ? "pb-0" : "pb-5")}>
+    <header className={cx("mb-6 pt-6", !!tabs?.length && "border-b border-line")}>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="min-w-0 max-w-[76ch] grow basis-[420px]">
-          {eyebrow ? <div className="mb-1 text-caption font-medium text-band-ink-2">{eyebrow}</div> : null}
-          <h1 className="text-h1 font-semibold text-band-ink">{title}</h1>
-          {lede ? <p className="mt-1 text-body text-band-ink-2">{lede}</p> : null}
+        <div className="min-w-0 max-w-[72ch] grow basis-[420px]">
+          {eyebrow ? <div className="mb-1 text-caption font-medium text-ink-3">{eyebrow}</div> : null}
+          <h1 className="text-h1 font-semibold text-ink">{title}</h1>
+          {lede ? <p className="mt-1 text-body text-ink-2">{lede}</p> : null}
         </div>
-        {actions ? <div className="band-actions ml-auto flex flex-wrap gap-2">{actions}</div> : null}
+        {actions ? <div className="ml-auto flex flex-wrap gap-2">{actions}</div> : null}
       </div>
       {stats ? <div className="@container mt-5">{stats}</div> : null}
       {tabs?.length ? (
-        <nav aria-label={`${title} sections`} className="-mb-px mt-4 flex gap-4 overflow-x-auto">
+        <nav aria-label={`${title} sections`} className="-mb-px mt-4 flex gap-6 overflow-x-auto">
           {tabs.map((t) => {
             if (t.disabled)
               return (
-                <span key={t.label} aria-disabled className="flex h-10 flex-none items-center text-body text-band-ink-2/60">
+                <span key={t.label} aria-disabled className="flex h-10 flex-none items-center text-body text-ink-3">
                   {t.label}
                 </span>
               );
             const cls = cx(
               "relative flex h-10 flex-none items-center gap-2 text-body font-medium",
-              t.current ? "text-ink" : "text-band-ink-2 hover:text-band-ink",
+              t.current ? "text-ink" : "text-ink-2 hover:text-ink",
             );
             const body = (
               <>
                 {t.current ? (
                   <motion.span
-                    layoutId={`band-tab-${id}`}
-                    transition={SPRING}
-                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-primary"
+                    layoutId={`page-tab-${id}`}
+                    transition={TWEEN}
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
                     aria-hidden
                   />
                 ) : null}
                 <span className="relative">{t.label}</span>
-                {t.count !== undefined ? (
-                  <span className="relative rounded-full bg-surface-2 px-2 text-caption tabular-nums text-ink-2">{t.count}</span>
-                ) : null}
+                {t.count !== undefined ? <span className="relative text-caption tabular-nums text-ink-3">{t.count}</span> : null}
               </>
             );
             return t.onSelect ? (
@@ -250,14 +244,13 @@ export function PageHeader({
   );
 }
 
-/** A summary card on the page band: a small label, one big value, and an optional figure on the right. */
 export function StatCard({ label, value, sub, figure }: { label: string; value: ReactNode; sub?: ReactNode; figure?: ReactNode }) {
   return (
     <div className="@container panel min-w-0 text-ink">
-      <div className="flex min-h-[80px] items-center gap-4 px-4 py-3 @[200px]:px-4">
+      <div className="flex min-h-[80px] items-center gap-4 px-4 py-3">
         <div className="min-w-0 grow">
           <div className="truncate text-caption font-medium text-ink-3">{label}</div>
-          <div className="mt-0.5 truncate text-h3 font-semibold tracking-[-0.01em] @[200px]:text-h2">{value}</div>
+          <div className="mt-1 truncate text-h2 font-semibold">{value}</div>
           {sub ? <div className="truncate text-caption text-ink-3">{sub}</div> : null}
         </div>
         {figure ? <div className="hidden flex-none @[240px]:block">{figure}</div> : null}
@@ -266,10 +259,46 @@ export function StatCard({ label, value, sub, figure }: { label: string; value: 
   );
 }
 
+export function Panel({
+  title,
+  hint,
+  actions,
+  children,
+  flush,
+  className,
+  ...rest
+}: {
+  title?: ReactNode;
+  hint?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  flush?: boolean;
+  className?: string;
+  "aria-label"?: string;
+}) {
+  const id = useId();
+  return (
+    <section className={cx("panel min-w-0 overflow-hidden", className)} aria-labelledby={title ? id : undefined} {...rest}>
+      {title || actions ? (
+        <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2">
+          {title ? (
+            <h2 id={id} className="text-h3 font-semibold">
+              {title}
+            </h2>
+          ) : null}
+          {hint ? <span className="text-body text-ink-3">{hint}</span> : null}
+          {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+        </div>
+      ) : null}
+      <div className={flush ? undefined : "px-4 py-4"}>{children}</div>
+    </section>
+  );
+}
+
 export function SectionTitle({ title, hint, right }: { title: ReactNode; hint?: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <h2 className="text-body font-semibold">{title}</h2>
+      <h2 className="text-h3 font-semibold">{title}</h2>
       {hint ? <span className="text-body text-ink-3">{hint}</span> : null}
       {right ? <div className="ml-auto flex items-center gap-2">{right}</div> : null}
     </div>
@@ -299,7 +328,7 @@ export function Disclosure({
           setOpen(!open);
         }}
       >
-        <motion.span animate={{ rotate: open ? 90 : 0 }} transition={SPRING} className="inline-flex">
+        <motion.span animate={{ rotate: open ? 90 : 0 }} transition={TWEEN} className="inline-flex">
           <CaretRight size={14} weight="bold" />
         </motion.span>
         {title}
@@ -311,7 +340,7 @@ export function Disclosure({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ height: { duration: DURATION.slow, ease: EASE_OUT }, opacity: { duration: DURATION.base } }}
+            transition={{ height: TWEEN, opacity: { duration: DURATION.fast } }}
             className="overflow-hidden"
           >
             <div className="border-t border-line px-4 py-4">{children}</div>
@@ -348,7 +377,7 @@ export function Segmented<T extends string>({
           {value === v ? (
             <motion.span
               layoutId={`seg-${id}`}
-              transition={SPRING}
+              transition={TWEEN}
               className="absolute inset-0 rounded-ctl bg-surface shadow-[0_0_0_1px_var(--line-strong)]"
               aria-hidden
             />
@@ -360,48 +389,30 @@ export function Segmented<T extends string>({
   );
 }
 
-export function Empty({
-  icon: Icon,
-  title,
-  children,
-  action,
-}: {
-  icon: ComponentType<{ size?: number }>;
-  title: string;
-  children?: ReactNode;
-  action?: ReactNode;
-}) {
+export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="panel flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="mb-1 grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink-2">
-        <Icon size={22} />
-      </span>
-      <div className="text-body font-semibold">{title}</div>
-      {children ? <div className="max-w-md text-ink-2">{children}</div> : null}
-      {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
+    <div className="panel px-6 py-8">
+      <div className="text-h3 font-semibold">{title}</div>
+      {children ? <div className="mt-1 max-w-[60ch] text-ink-2">{children}</div> : null}
+      {action ? <div className="mt-4 flex flex-wrap gap-2">{action}</div> : null}
     </div>
   );
 }
 
-/** Fills from zero when it first appears, so the eye follows the bar to the target mark. */
 export function Meter({ value, goal, passed }: { value: number; goal: number; passed: boolean }) {
-  const calm = useReducedMotion();
   return (
     <div className="relative h-1.5 w-full rounded-full bg-surface-3" aria-hidden>
-      <motion.div
-        className={cx("absolute inset-y-0 left-0 w-full origin-left rounded-full", passed ? "bg-ok" : "bg-warn")}
-        initial={calm ? false : { scaleX: 0 }}
-        animate={{ scaleX: Math.max(0.02, Math.min(1, value)) }}
-        transition={{ ...SOFT_SPRING, delay: 0.08 }}
+      <div
+        className={cx("absolute inset-y-0 left-0 rounded-full", passed ? "bg-ok" : "bg-warn")}
+        style={{ width: `${Math.max(2, Math.min(100, value * 100))}%` }}
       />
-      <div className="absolute -top-1 h-3.5 w-0.5 rounded-ctl bg-ink" style={{ left: `calc(${goal * 100}% - 1px)` }} title="target" />
+      <div className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-ink" style={{ left: `calc(${goal * 100}% - 1px)` }} title="target" />
     </div>
   );
 }
 
 /** The sticky footer of a step: back to the previous step, a note on what comes next, and the main action. */
 export function ActionBar({ children, note, back }: { children?: ReactNode; note?: ReactNode; back?: { href: string; label: string } }) {
-  // The spacer pushes the bar to the bottom of short pages; on long pages the bar sticks while scrolling.
   return (
     <>
       <div className="min-h-8 grow" aria-hidden />

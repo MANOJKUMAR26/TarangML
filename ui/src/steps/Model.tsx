@@ -1,4 +1,4 @@
-import { ArrowClockwise, ArrowLeft, ArrowRight, Flask, Play } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowLeft, ArrowRight, Play } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { BarList, Confusion, Histogram, classScores } from "../components/charts";
@@ -146,7 +146,7 @@ export function ModelStep() {
 
       {!tr ? (
         running ? null : (
-          <Empty icon={Flask} title="No model yet" action={trainButton}>
+          <Empty title="No model yet" action={trainButton}>
             Takes about a minute. You can pause it from the top bar.
           </Empty>
         )

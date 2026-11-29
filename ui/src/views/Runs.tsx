@@ -1,4 +1,4 @@
-import { ClockCounterClockwise, Copy, DownloadSimple, MagnifyingGlass, Pause, Play, Stop } from "@phosphor-icons/react";
+import { Copy, DownloadSimple, MagnifyingGlass, Pause, Play, Stop } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useJobControl } from "../actions";
@@ -37,9 +37,7 @@ export function Runs() {
     <div>
       <PageHeader title="Runs" tabs={historyTabs(ws.pid, "runs", jobs.length)} />
       {!jobs.length ? (
-        <Empty icon={ClockCounterClockwise} title="No runs yet">
-          Training, Benchmark and Deployment each start a run.
-        </Empty>
+        <Empty title="No runs yet">Training, Benchmark and Deployment each start a run.</Empty>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
           <section aria-label="Runs" className="panel min-w-0 self-start overflow-hidden">

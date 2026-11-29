@@ -54,7 +54,6 @@ export function Build() {
       <div>
         <PageHeader title="Deployment" />
         <Empty
-          icon={Cpu}
           title="Choose a chip first"
           action={
             <Link href={stepPath(ws.pid, "rank")} className="btn btn-primary">

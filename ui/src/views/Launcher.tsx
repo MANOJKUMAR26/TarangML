@@ -1,4 +1,4 @@
-import { FolderSimplePlus, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -46,7 +46,6 @@ export function Launcher() {
         ) : null
       ) : !projects.data.length ? (
         <Empty
-          icon={FolderSimplePlus}
           title="No workspaces yet"
           action={
             <Link href="/new" className="btn btn-primary">

@@ -1,7 +1,7 @@
 import { CheckCircle, WarningOctagon, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSyncExternalStore } from "react";
-import { EASE_OUT, SPRING } from "../motion";
+import { DURATION, TWEEN } from "../motion";
 
 type Kind = "info" | "error";
 interface Item {
@@ -47,10 +47,10 @@ export function Toaster() {
           <motion.div
             key={t.id}
             layout
-            initial={{ opacity: 0, y: 14, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 24, transition: { duration: 0.16, ease: EASE_OUT } }}
-            transition={SPRING}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: DURATION.fast } }}
+            transition={TWEEN}
             className="pointer-events-auto flex max-w-md items-start gap-2 rounded-box border border-line bg-surface px-3 py-2 text-body shadow-float"
           >
             {t.kind === "error" ? (

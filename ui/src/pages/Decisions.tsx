@@ -1,4 +1,3 @@
-import { ListChecks } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../api";
 import { toast } from "../components/Toast";
@@ -45,9 +44,7 @@ export function Decisions({ pid: given = null, embedded = false }: { pid?: strin
           {errorMessage(rows.error)}
         </Callout>
       ) : !rows.data.length ? (
-        <Empty icon={ListChecks} title="No decisions yet">
-          Decisions appear after the data is checked.
-        </Empty>
+        <Empty title="No decisions yet">Decisions appear after the data is checked.</Empty>
       ) : (
         <div className="panel overflow-x-auto">
           <table className="data-table">
