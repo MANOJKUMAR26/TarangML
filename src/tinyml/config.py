@@ -88,7 +88,7 @@ FLOATING_VERSIONS = {"", "latest", "stable", "default", "current"}
 def is_pinned(version: str | None) -> bool:
     """A model or Jev version that cannot change under us without a settings change."""
     v = (version or "").strip().lower()
-    return v not in FLOATING_VERSIONS and not v.endswith("-latest")
+    return v not in FLOATING_VERSIONS and not v.endswith(("-latest", "-preview"))
 
 
 @dataclass
@@ -102,8 +102,8 @@ class AssistantSettings:
 
     provider: str = "off"
     jev_enabled: bool = False
-    jev_base_url: str = ""
-    jev_model: str = ""  # a pinned version such as "jev-1.14", never "latest"
+    jev_base_url: str = "https://api.typesafe.ai"
+    jev_model: str = ""  # a pinned version such as "jev-1.14.0", never "jev-latest" or "jev-preview"
     jev_timeout_s: float = 5.0
     anthropic_models: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_ANTHROPIC_MODELS))
     gemini_models: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_GEMINI_MODELS))

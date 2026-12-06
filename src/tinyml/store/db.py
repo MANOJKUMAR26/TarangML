@@ -208,6 +208,17 @@ class Store:
             (decision_type, limit),
         )
 
+    def log_ai_call(self, row: dict[str, Any]) -> int:
+        row = {"created_at": now(), **row}
+        cols = list(row)
+        sql = f"INSERT INTO ai_calls ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})"
+        return self.execute(sql, tuple(row[c] for c in cols))
+
+    def ai_calls(self, project_id: str | None = None, limit: int = 5000) -> list[dict[str, Any]]:
+        if project_id:
+            return self.all("SELECT * FROM ai_calls WHERE project_id = ? ORDER BY id DESC LIMIT ?", (project_id, limit))
+        return self.all("SELECT * FROM ai_calls ORDER BY id DESC LIMIT ?", (limit,))
+
     # learned rules --------------------------------------------------------------
     def learned_rule(self, decision_type: str, key: str) -> dict[str, Any] | None:
         return self.one(

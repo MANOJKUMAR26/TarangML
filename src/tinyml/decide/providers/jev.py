@@ -1,10 +1,11 @@
 """Jev (TypeSafe): picks one option from a fixed list and returns a calibrated confidence.
 
 Only column summaries and the user's sentence are sent, never raw rows. The version is pinned in
-settings; a floating alias such as "latest" is refused, so the decision log stays a fair test set.
+settings; a floating alias such as "jev-latest" is refused, so the decision log stays a fair test set.
 
-UNCONFIRMED: the endpoint path and the request / response field names below are placeholders until
-TypeSafe's API reference is in hand. They live only in CHOOSE_PATH, _to_request and _from_response.
+Contract: TypeSafe's own schema at https://api.typesafe.ai/openapi.json (API version 0.2.0).
+POST /v1/systemone with Authorization: Bearer <key> and {model, state, questions}. One "choice"
+question whose criteria are the options; the answer carries choice, confidence and probabilities.
 """
 
 from __future__ import annotations
@@ -18,37 +19,46 @@ from tinyml.config import AssistantSettings, is_pinned, secret
 from tinyml.decide.providers.base import ChoicePayload, ChoiceReply, CircuitBreaker, ProviderUnavailable
 
 KEY_ENV = "TYPESAFE_API_KEY"
-CHOOSE_PATH = "/v1/choose"  # UNCONFIRMED
+CHOOSE_PATH = "/v1/systemone"
+QUESTION = "decision"
 _breaker = CircuitBreaker()
 
 
 def _to_request(payload: ChoicePayload, model: str) -> dict[str, Any]:
-    """UNCONFIRMED field names."""
+    """One choice question. state holds what the question refers to: the use case, the facts code
+    computed, and up to three past decisions people settled, as worked examples."""
+    state: dict[str, Any] = {"use_case": payload.use_case, "facts": payload.summary}
+    if payload.examples:
+        state["past_decisions"] = [
+            {"use_case": ex.get("use_case"), "facts": ex.get("summary"), "answer": ex.get("final_choice")}
+            for ex in payload.examples
+        ]
     return {
         "model": model,
-        "task": payload.decision_type,
-        "question": payload.question,
-        "options": payload.options,
-        "context": {"facts": payload.summary, "use_case": payload.use_case},
-        "examples": [
-            {"facts": ex.get("summary"), "use_case": ex.get("use_case"), "answer": ex.get("final_choice")}
-            for ex in payload.examples
-        ],
+        "state": state,
+        "questions": {QUESTION: {
+            "type": "choice",
+            "instructions": payload.question,
+            "criteria": {option: None for option in payload.options},
+        }},
     }
 
 
 def _from_response(data: Any, options: list[str], model: str) -> tuple[str | None, float, str]:
-    """UNCONFIRMED field names. Anything outside the options counts as no answer."""
+    """Anything outside the options, or a missing or malformed answer, counts as no answer."""
     if not isinstance(data, dict):
         return None, 0.0, model
-    choice = data.get("choice")
+    version = str(data.get("model") or model)
+    answer = (data.get("answers") or {}).get(QUESTION)
+    if not isinstance(answer, dict) or answer.get("type") != "choice":
+        return None, 0.0, version
+    choice = answer.get("choice")
     if choice not in options:
-        choice = None
+        return None, 0.0, version
     try:
-        confidence = max(0.0, min(1.0, float(data.get("confidence", 0.0))))
+        confidence = max(0.0, min(1.0, float(answer.get("confidence", 0.0))))
     except (TypeError, ValueError):
         confidence = 0.0
-    version = str(data.get("model_version") or data.get("model") or model)
     return choice, confidence, version
 
 
@@ -94,7 +104,7 @@ class JevProvider:
         resp: httpx.Response | None = None
         problem = ""
         with httpx.Client(timeout=self.settings.jev_timeout_s, transport=self._transport) as client:
-            for _attempt in range(2):  # one retry, only for network errors, 429 and 5xx
+            for _attempt in range(2):  # one retry, only for network errors, 429 and 5xx (529 = overloaded)
                 try:
                     resp = client.post(url, json=_to_request(payload, model), headers=headers)
                 except httpx.TransportError as exc:
@@ -105,7 +115,9 @@ class JevProvider:
                     continue
                 break
         if resp is None or resp.status_code >= 400:
-            problem = problem if resp is None else f"HTTP {resp.status_code}"
+            if resp is not None:
+                problem = f"HTTP {resp.status_code}" + (" (TypeSafe rejected the API key)"
+                                                        if resp.status_code in (401, 403) else "")
             _breaker.failure(problem)
             raise ProviderUnavailable(f"Jev call failed ({problem})")
         try:

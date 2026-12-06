@@ -19,7 +19,14 @@ from tinyml.decide.providers import (
 )
 
 ROLES = ["time", "sensor_axis", "label", "recording_id", "ignore"]
-JEV = dict(jev_enabled=True, jev_base_url="https://jev.example", jev_model="jev-1.14")
+JEV = dict(jev_enabled=True, jev_base_url="https://jev.example", jev_model="jev-1.14.0")
+
+
+def _answer(choice, confidence, model="jev-1.14.0"):
+    """A /v1/systemone reply in TypeSafe's documented shape."""
+    return {"model": model, "usage": {"input_tokens": 120, "output_tokens": 12},
+            "answers": {"decision": {"type": "choice", "choice": choice, "confidence": confidence,
+                                     "probabilities": {choice: confidence}}}}
 
 
 @pytest.fixture(autouse=True)
@@ -56,12 +63,16 @@ def test_jev_sends_summaries_with_the_pinned_version_and_returns_its_pick(monkey
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(200, json={"choice": "sensor_axis", "confidence": 0.93, "model_version": "jev-1.14.2"})
+        return httpx.Response(200, json=_answer("sensor_axis", 0.93))
 
     reply = _jev(handler).choose(_payload())
-    assert (reply.choice, reply.confidence, reply.version) == ("sensor_axis", 0.93, "jev jev-1.14.2")
+    assert (reply.choice, reply.confidence, reply.version) == ("sensor_axis", 0.93, "jev jev-1.14.0")
+    assert str(seen[0].url) == "https://jev.example/v1/systemone"
     body = json.loads(seen[0].content)
-    assert body["model"] == "jev-1.14" and body["options"] == ROLES and body["context"]["facts"]["unique"] == 900
+    question = body["questions"]["decision"]
+    assert body["model"] == "jev-1.14.0" and question["type"] == "choice"
+    assert list(question["criteria"]) == ROLES and question["instructions"] == "What is column c4?"
+    assert body["state"]["facts"]["unique"] == 900 and body["state"]["use_case"] == "pump"
     assert seen[0].headers["authorization"] == "Bearer k"
 
 
@@ -71,8 +82,7 @@ def test_jev_retries_once_then_gives_up_and_counts_a_failure(monkeypatch):
 
     def flaky(request):
         calls.append(1)
-        return httpx.Response(503) if len(calls) == 1 else httpx.Response(200, json={"choice": "label",
-                                                                                     "confidence": 0.8})
+        return httpx.Response(503) if len(calls) == 1 else httpx.Response(200, json=_answer("label", 0.8))
 
     assert _jev(flaky).choose(_payload()).choice == "label" and len(calls) == 2
 
@@ -85,8 +95,18 @@ def test_jev_retries_once_then_gives_up_and_counts_a_failure(monkeypatch):
 
 def test_jev_answer_outside_the_options_is_no_answer(monkeypatch):
     monkeypatch.setenv("TYPESAFE_API_KEY", "k")
-    reply = _jev(lambda r: httpx.Response(200, json={"choice": "temperature", "confidence": 0.99})).choose(_payload())
+    reply = _jev(lambda r: httpx.Response(200, json=_answer("temperature", 0.99))).choose(_payload())
     assert reply.choice is None
+    noul = {"model": "jev-1.14.0", "answers": {"decision": {"type": "noul", "noul": 0.9}}, "usage": {}}
+    assert _jev(lambda r: httpx.Response(200, json=noul)).choose(_payload()).choice is None
+
+
+def test_jev_rejected_key_is_named_and_not_retried(monkeypatch):
+    monkeypatch.setenv("TYPESAFE_API_KEY", "k")
+    calls = []
+    with pytest.raises(ProviderUnavailable, match="rejected the API key"):
+        _jev(lambda r: (calls.append(1), httpx.Response(401))[1]).choose(_payload())
+    assert len(calls) == 1
 
 
 def test_jev_needs_key_url_and_a_pinned_version(monkeypatch):
@@ -94,6 +114,8 @@ def test_jev_needs_key_url_and_a_pinned_version(monkeypatch):
     monkeypatch.setenv("TYPESAFE_API_KEY", "k")
     assert JevProvider(AssistantSettings(**JEV)).configured()
     assert not JevProvider(AssistantSettings(**{**JEV, "jev_model": "latest"})).configured()
+    assert not JevProvider(AssistantSettings(**{**JEV, "jev_model": "jev-latest"})).configured()
+    assert not JevProvider(AssistantSettings(**{**JEV, "jev_model": "jev-preview"})).configured()
     assert not JevProvider(AssistantSettings(**{**JEV, "jev_enabled": False})).configured()
 
 
@@ -133,14 +155,14 @@ def test_jev_picks_and_anthropic_only_writes_the_follow_up(store, monkeypatch):
     monkeypatch.setenv("TYPESAFE_API_KEY", "k")
     settings = Settings(assistant=AssistantSettings(provider="anthropic_api", **JEV))
     decider = Decider(store, None, settings)
-    decider.jev = _jev(lambda r: httpx.Response(200, json={"choice": "label", "confidence": 0.5}))
+    decider.jev = _jev(lambda r: httpx.Response(200, json=_answer("label", 0.5)))
     fake = FakeAnthropic("Does column c4 name the state of the pump?")
     decider.llm = AnthropicProvider(settings.assistant, client=fake)
     ans = decider.decide(Question("column_role", "c4", "What is c4?", ROLES, {"unique": 3}), ("ignore", 0.2))
     assert ans.needs_user and ans.source == "jev" and ans.choice == "label"
     assert ans.follow_up == "Does column c4 name the state of the pump?"
     assert "output_config" not in fake.calls[0]  # a question was written, no choice was asked for
-    assert store.decision(ans.decision_id)["provider_version"] == "jev jev-1.14; anthropic claude-haiku-5-5"
+    assert store.decision(ans.decision_id)["provider_version"] == "jev jev-1.14.0; anthropic claude-haiku-5-5"
 
 
 def test_status_and_settings_endpoints_never_leak_keys_and_refuse_floating_versions(monkeypatch):

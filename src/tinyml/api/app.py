@@ -30,8 +30,9 @@ from tinyml.config import (
 )
 from tinyml.contracts import ProblemSpec
 from tinyml.datasets import synthetic
-from tinyml.decide import Decider
-from tinyml.decide.providers import ClaudeCodeProvider, ProviderUnavailable, ai_status_report
+from tinyml.decide import assist
+from tinyml.decide.guards import unverified_numbers
+from tinyml.decide.providers import ClaudeCodeProvider, ProviderUnavailable, ai_status_report, text_provider
 from tinyml.packaging.package import essentials_zip, package_files, read_package_file
 from tinyml.pipeline import review, stages
 from tinyml.pipeline.jobs import JobConflict, JobRunner
@@ -54,7 +55,27 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="tinyml", version=__version__, lifespan=lifespan)
+app = FastAPI(
+    title="TarangML",
+    version=__version__,
+    lifespan=lifespan,
+    description=(
+        "Local API for TarangML. Every number comes from code. Under **AI**, Jev picks from fixed options with a "
+        "confidence and the LLM only writes text (a follow-up question, an explanation, an answer); everything "
+        "works with the assistant off. API keys are read from environment variables or ~/.tinyml/secrets.toml "
+        "and are never accepted or returned here."
+    ),
+    openapi_tags=[
+        {"name": "AI", "description": "Assistant status, the decision log, follow-up replies, explanations, "
+                                      "questions, override statistics and evaluation."},
+        {"name": "Projects", "description": "Requirements, data upload and column roles."},
+        {"name": "Jobs", "description": "Long-running training, ranking and builds."},
+        {"name": "Reviews", "description": "Approval gates between steps."},
+        {"name": "Builds", "description": "Signed packages and their files."},
+        {"name": "Catalog", "description": "Chips, vendors and recipes."},
+        {"name": "System", "description": "Health, toolchain doctor and settings."},
+    ],
+)
 
 
 def _store():
@@ -78,12 +99,12 @@ def _stage(fn, *args, **kwargs):
 
 
 # ---------------------------------------------------------------------------------------- system
-@app.get("/api/health")
+@app.get("/api/health", tags=["System"])
 def health() -> dict[str, Any]:
     return {"ok": True, "version": __version__}
 
 
-@app.get("/api/doctor")
+@app.get("/api/doctor", tags=["System"])
 def get_doctor() -> dict[str, Any]:
     return doctor.report()
 
@@ -105,12 +126,12 @@ class SettingsBody(BaseModel):
     review_gates: bool | None = None
 
 
-@app.get("/api/settings")
+@app.get("/api/settings", tags=["System"])
 def get_settings() -> dict[str, Any]:
     return asdict(load_settings())
 
 
-@app.put("/api/settings")
+@app.put("/api/settings", tags=["System"])
 def put_settings(body: SettingsBody) -> dict[str, Any]:
     settings = load_settings()
     assistant = asdict(settings.assistant)
@@ -161,7 +182,7 @@ def put_settings(body: SettingsBody) -> dict[str, Any]:
     return asdict(new)
 
 
-@app.get("/api/ai/status")
+@app.get("/api/ai/status", tags=["AI"])
 def ai_status() -> dict[str, Any]:
     """Is the AI on? Never returns a key, only whether one is present."""
     return ai_status_report(load_settings().assistant)
@@ -182,7 +203,7 @@ def _testable_here() -> dict[str, str | None]:
     return result
 
 
-@app.get("/api/catalog")
+@app.get("/api/catalog", tags=["Catalog"])
 def catalog() -> dict[str, Any]:
     """Vendors, cores and chips in one call, with whether each chip can be tested on this computer."""
     cat = get_catalog()
@@ -197,23 +218,23 @@ def catalog() -> dict[str, Any]:
     return {"info": cat.info.model_dump(), "vendors": vendors, "chips": chips}
 
 
-@app.get("/api/vendors")
+@app.get("/api/vendors", tags=["Catalog"])
 def vendors() -> list[dict[str, Any]]:
     return [v.model_dump() for v in get_catalog().vendors]
 
 
-@app.get("/api/vendors/{vendor_id}/chips")
+@app.get("/api/vendors/{vendor_id}/chips", tags=["Catalog"])
 def vendor_chips(vendor_id: str) -> list[dict[str, Any]]:
     return [c.model_dump() for c in get_catalog().query(vendor=vendor_id)]
 
 
-@app.get("/api/chips")
+@app.get("/api/chips", tags=["Catalog"])
 def chips(radio: str | None = None, max_price: float | None = None, vendor: str | None = None,
           fpu: bool | None = None) -> list[dict[str, Any]]:
     return [c.model_dump() for c in get_catalog().query(vendor=vendor, radio=radio, max_price=max_price, fpu=fpu)]
 
 
-@app.get("/api/chips/{chip_id}")
+@app.get("/api/chips/{chip_id}", tags=["Catalog"])
 def chip(chip_id: str) -> dict[str, Any]:
     try:
         return get_catalog().chip(chip_id).model_dump()
@@ -225,7 +246,7 @@ class ChipCheckBody(BaseModel):
     spec: dict[str, Any]
 
 
-@app.post("/api/chips/check")
+@app.post("/api/chips/check", tags=["Catalog"])
 def chips_check(body: ChipCheckBody) -> dict[str, str | None]:
     """For a draft of the requirements: chip id -> why it would be left out before building, or None."""
     try:
@@ -235,7 +256,7 @@ def chips_check(body: ChipCheckBody) -> dict[str, str | None]:
     return {c.id: pre_filter(c, spec) for c in get_catalog().chips}
 
 
-@app.get("/api/recipes")
+@app.get("/api/recipes", tags=["Catalog"])
 def recipes() -> list[dict[str, Any]]:
     return [r.model_dump() for r in load_recipes().values()]
 
@@ -247,19 +268,19 @@ class DescribeBody(BaseModel):
     vendor: str | None = None
 
 
-@app.get("/api/projects")
+@app.get("/api/projects", tags=["Projects"])
 def list_projects() -> list[dict[str, Any]]:
     return _store().projects()
 
 
-@app.post("/api/projects")
+@app.post("/api/projects", tags=["Projects"])
 def create_project(body: DescribeBody) -> dict[str, Any]:
     if not body.description.strip():
         raise HTTPException(400, "Describe what the device should detect")
     return stages.describe(_store(), body.description, body.name, body.vendor)
 
 
-@app.get("/api/projects/{project_id}")
+@app.get("/api/projects/{project_id}", tags=["Projects"])
 def get_project(project_id: str) -> dict[str, Any]:
     store = _store()
     project = _project(project_id)
@@ -287,7 +308,7 @@ def get_project(project_id: str) -> dict[str, Any]:
     }
 
 
-@app.patch("/api/projects/{project_id}/spec")
+@app.patch("/api/projects/{project_id}/spec", tags=["Projects"])
 def patch_spec(project_id: str, changes: dict[str, Any]) -> dict[str, Any]:
     _project(project_id)
     return _stage(stages.update_spec, _store(), project_id, changes).model_dump()
@@ -297,13 +318,13 @@ class ChipsBody(BaseModel):
     chip_ids: list[str]
 
 
-@app.put("/api/projects/{project_id}/chips")
+@app.put("/api/projects/{project_id}/chips", tags=["Projects"])
 def put_chips(project_id: str, body: ChipsBody) -> dict[str, Any]:
     _project(project_id)
     return {"chip_ids": _stage(stages.set_chip_shortlist, _store(), project_id, body.chip_ids)}
 
 
-@app.post("/api/projects/{project_id}/datasets")
+@app.post("/api/projects/{project_id}/datasets", tags=["Projects"])
 async def upload(project_id: str, files: list[UploadFile] = File(...),
                  sample_rate_hz: float | None = Form(None)) -> dict[str, Any]:
     _project(project_id)
@@ -327,7 +348,7 @@ class DemoBody(BaseModel):
     dataset: str
 
 
-@app.post("/api/projects/{project_id}/demo-data")
+@app.post("/api/projects/{project_id}/demo-data", tags=["Projects"])
 def demo_data(project_id: str, body: DemoBody) -> dict[str, Any]:
     _project(project_id)
     if body.dataset not in synthetic.GENERATORS:
@@ -346,7 +367,7 @@ class RolesBody(BaseModel):
     sample_rate_hz: float | None = None
 
 
-@app.put("/api/projects/{project_id}/datasets/roles")
+@app.put("/api/projects/{project_id}/datasets/roles", tags=["Projects"])
 def put_roles(project_id: str, body: RolesBody) -> dict[str, Any]:
     _project(project_id)
     return _stage(stages.update_roles, _store(), project_id, body.roles, body.normal_label, body.sample_rate_hz)
@@ -376,7 +397,7 @@ def _submit(kind: str, project_id: str, params: dict[str, Any] | None = None) ->
         raise HTTPException(409, str(exc)) from exc
 
 
-@app.post("/api/projects/{project_id}/train")
+@app.post("/api/projects/{project_id}/train", tags=["Jobs"])
 def train(project_id: str) -> dict[str, Any]:
     _project(project_id)
     return _submit("train", project_id)
@@ -386,7 +407,7 @@ class SelectBody(BaseModel):
     candidate_id: str
 
 
-@app.post("/api/projects/{project_id}/select")
+@app.post("/api/projects/{project_id}/select", tags=["Jobs"])
 def select(project_id: str, body: SelectBody) -> dict[str, Any]:
     _project(project_id)
     if not any(c["id"] == body.candidate_id for c in _store().candidates(project_id)):
@@ -394,13 +415,13 @@ def select(project_id: str, body: SelectBody) -> dict[str, Any]:
     return _submit("select", project_id, {"candidate_id": body.candidate_id})
 
 
-@app.post("/api/projects/{project_id}/rank")
+@app.post("/api/projects/{project_id}/rank", tags=["Jobs"])
 def rank(project_id: str, body: RankBody) -> dict[str, Any]:
     _project(project_id)
     return _submit("rank", project_id, {"chips": body.chips})
 
 
-@app.post("/api/projects/{project_id}/build")
+@app.post("/api/projects/{project_id}/build", tags=["Jobs"])
 def build(project_id: str, body: BuildBody) -> dict[str, Any]:
     _project(project_id)
     try:
@@ -410,7 +431,7 @@ def build(project_id: str, body: BuildBody) -> dict[str, Any]:
     return _submit("build", project_id, {"chip_id": body.chip_id})
 
 
-@app.get("/api/jobs/{job_id}")
+@app.get("/api/jobs/{job_id}", tags=["Jobs"])
 def job(job_id: str) -> dict[str, Any]:
     row = _store().job(job_id)
     if row is None:
@@ -427,17 +448,17 @@ def _control(action: str, job_id: str) -> dict[str, Any]:
         raise HTTPException(409, str(exc)) from exc
 
 
-@app.post("/api/jobs/{job_id}/pause")
+@app.post("/api/jobs/{job_id}/pause", tags=["Jobs"])
 def pause_job(job_id: str) -> dict[str, Any]:
     return _control("pause", job_id)
 
 
-@app.post("/api/jobs/{job_id}/resume")
+@app.post("/api/jobs/{job_id}/resume", tags=["Jobs"])
 def resume_job(job_id: str) -> dict[str, Any]:
     return _control("resume_job", job_id)
 
 
-@app.post("/api/jobs/{job_id}/cancel")
+@app.post("/api/jobs/{job_id}/cancel", tags=["Jobs"])
 def cancel_job(job_id: str) -> dict[str, Any]:
     return _control("cancel", job_id)
 
@@ -449,13 +470,13 @@ class ReviewBody(BaseModel):
     note: str | None = None
 
 
-@app.get("/api/projects/{project_id}/reviews")
+@app.get("/api/projects/{project_id}/reviews", tags=["Reviews"])
 def reviews(project_id: str) -> list[dict[str, Any]]:
     _project(project_id)
     return review.cards(_store(), project_id)
 
 
-@app.post("/api/projects/{project_id}/reviews")
+@app.post("/api/projects/{project_id}/reviews", tags=["Reviews"])
 def post_review(project_id: str, body: ReviewBody) -> dict[str, Any]:
     _project(project_id)
     return _stage(review.record, _store(), project_id, body.stage, body.status, body.note)
@@ -476,24 +497,24 @@ def _package(build_id: str) -> Path:
     return Path(row["package_path"])
 
 
-@app.get("/api/builds/{build_id}/download")
+@app.get("/api/builds/{build_id}/download", tags=["Builds"])
 def download(build_id: str) -> FileResponse:
     pkg = _package(build_id)
     return FileResponse(pkg, filename=pkg.name, media_type="application/zip")
 
 
-@app.get("/api/builds/{build_id}/download/essentials")
+@app.get("/api/builds/{build_id}/download/essentials", tags=["Builds"])
 def download_essentials(build_id: str) -> Response:
     name, data = essentials_zip(_package(build_id))
     return Response(data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
-@app.get("/api/builds/{build_id}/report", response_class=PlainTextResponse)
+@app.get("/api/builds/{build_id}/report", response_class=PlainTextResponse, tags=["Builds"])
 def report(build_id: str) -> str:
     return read_package_file(_package(build_id), "report.md").decode()
 
 
-@app.get("/api/builds/{build_id}/files")
+@app.get("/api/builds/{build_id}/files", tags=["Builds"])
 def build_files(build_id: str) -> list[dict[str, Any]]:
     return package_files(_package(build_id))
 
@@ -501,7 +522,7 @@ def build_files(build_id: str) -> list[dict[str, Any]]:
 TEXT_SUFFIXES = (".c", ".h", ".hpp", ".md", ".json", ".py", ".pem", ".txt")
 
 
-@app.get("/api/builds/{build_id}/files/{name:path}")
+@app.get("/api/builds/{build_id}/files/{name:path}", tags=["Builds"])
 def build_file(build_id: str, name: str, download: bool = False) -> Response:
     pkg = _package(build_id)
     try:
@@ -544,7 +565,21 @@ def _context(project_id: str) -> str:
     return "\n".join(lines)
 
 
-@app.post("/api/projects/{project_id}/ask")
+@app.post("/api/projects/{project_id}/datasets/issues/{code}/explain", tags=["AI"])
+def explain_issue(project_id: str, code: str) -> dict[str, Any]:
+    """A plain-English explanation of one data problem from the latest upload, written by the LLM from the
+    problem's message and computed facts. Cached; flags any number the explanation adds."""
+    project = _project(project_id)
+    dataset = _store().latest_dataset(project_id)
+    if dataset is None:
+        raise HTTPException(400, "Upload a CSV first")
+    issue = next((i for i in dataset["issues"] if i["code"] == code), None)
+    if issue is None:
+        raise HTTPException(404, f"no '{code}' problem in the latest upload")
+    return assist.explain_issue(_store(), project_id, issue, project.get("spec") or {})
+
+
+@app.post("/api/projects/{project_id}/ask", tags=["AI"])
 def ask(project_id: str, body: AskBody) -> dict[str, Any]:
     """Questions about the project or a package. Claude Code answers locally; Claude chat gets a prompt to paste."""
     store = _store()
@@ -567,8 +602,16 @@ def ask(project_id: str, body: AskBody) -> dict[str, Any]:
             prompt += (f"\n--- report.md ---\n{zf.read('tinyml/report.md').decode()}\n"
                        f"\n--- tinyml_model.h ---\n{zf.read('tinyml/include/tinyml_model.h').decode()}\n")
     provider = settings.assistant.provider
-    if provider == "claude_code":
-        try:
+    if provider == "claude_chat":
+        return {"answer": None, "source": "claude_chat", "prompt": prompt}
+    writer = text_provider(settings.assistant)
+    if writer is None:
+        return {"answer": None, "source": "off", "prompt": prompt,
+                "message": "The assistant is off, so nothing was sent anywhere. Turn on an assistant in Settings, "
+                           "or copy the prompt into Claude chat yourself."}
+    started = time.monotonic()
+    try:
+        if provider == "claude_code":
             if pkg is not None:
                 unpack = project_dir(project_id, "work", "ask", pkg.stem)
                 with zipfile.ZipFile(pkg) as zf:
@@ -578,39 +621,88 @@ def ask(project_id: str, body: AskBody) -> dict[str, Any]:
                     tools="Read,Grep,Glob")
             else:
                 answer = ClaudeCodeProvider(settings.assistant).run(prompt)
-            return {"answer": answer, "source": "claude_code"}
-        except ProviderUnavailable as exc:
-            return {"answer": None, "source": "unavailable", "error": str(exc), "prompt": prompt}
-    if provider == "claude_chat":
-        return {"answer": None, "source": "claude_chat", "prompt": prompt}
-    return {"answer": None, "source": "off", "prompt": prompt,
-            "message": "The assistant is off, so nothing was sent anywhere. Turn on Claude Code in Settings for "
-                       "answers on this computer, or copy the prompt into Claude chat yourself."}
+            version = writer.version()
+        else:
+            reply = writer.write(prompt, task="qa", max_tokens=1200)
+            answer, version = reply.text, reply.version
+    except ProviderUnavailable as exc:
+        assist.log_call(_store(), project_id, "qa", writer.name, None, False, str(exc))
+        return {"answer": None, "source": "unavailable", "error": str(exc), "prompt": prompt}
+    latency = int((time.monotonic() - started) * 1000)
+    assist.log_call(_store(), project_id, "qa", writer.name, version, True, None, latency)
+    return {"answer": answer, "source": writer.name, "version": version,
+            "unverified_numbers": unverified_numbers(answer, [prompt])}
 
 
 # ---------------------------------------------------------------------------------------- decisions
-@app.get("/api/decisions")
+@app.get("/api/decisions", tags=["AI"])
 def decisions(project_id: str | None = None) -> list[dict[str, Any]]:
+    """The decision log, newest first: what was asked, what was sent (summaries only), who answered, how sure."""
     return _store().decisions(project_id)
+
+
+@app.get("/api/decisions/stats", tags=["AI"])
+def decision_stats(project_id: str | None = None) -> dict[str, Any]:
+    """How decisions were settled and how often people overruled the pick, by type, by who picked and by
+    month; plus count, failures and latency of the other assistant calls."""
+    return assist.decision_stats(_store(), project_id)
+
+
+class EvalBody(BaseModel):
+    target: str = "jev"
+    decision_type: str | None = None
+    limit: int = 50
+
+
+@app.post("/api/decisions/eval", tags=["AI"])
+def decision_eval(body: EvalBody) -> dict[str, Any]:
+    """Replay decisions people settled themselves through Jev (target "jev") or the LLM (target "llm") and
+    score its picks against theirs. Makes one paid call per case; run before changing a pinned version."""
+    if not 1 <= body.limit <= 200:
+        raise HTTPException(400, "limit must be between 1 and 200")
+    try:
+        return assist.evaluate(_store(), body.target, body.decision_type, body.limit)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except ProviderUnavailable as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 class DecisionBody(BaseModel):
     choice: str
 
 
-@app.patch("/api/decisions/{decision_id}")
+@app.patch("/api/decisions/{decision_id}", tags=["AI"])
 def decide_override(decision_id: int, body: DecisionBody) -> dict[str, Any]:
+    """The user picks an option. The choice is recorded and carried into the project's requirements or
+    column roles, so the log and the project agree."""
+    if _store().decision(decision_id) is None:
+        raise HTTPException(404, "decision not found")
+    return _stage(stages.apply_decision, _store(), decision_id, body.choice)
+
+
+class ReplyBody(BaseModel):
+    text: str
+
+
+@app.post("/api/decisions/{decision_id}/reply", tags=["AI"])
+def decide_reply(decision_id: int, body: ReplyBody) -> dict[str, Any]:
+    """The user answers a follow-up question in their own words. Keyword rules, then Jev (or the LLM when
+    allowed), turn it into one option. When sure, it is applied; otherwise the options come back to pick from."""
     store = _store()
     row = store.decision(decision_id)
     if row is None:
         raise HTTPException(404, "decision not found")
-    if body.choice not in row["options"]:
-        raise HTTPException(400, f"choice must be one of {row['options']}")
-    Decider(store, row["project_id"]).record_user_choice(decision_id, body.choice)
-    return store.decision(decision_id)  # type: ignore[return-value]
+    if not body.text.strip():
+        raise HTTPException(400, "Type an answer first")
+    reading = assist.interpret_reply(store, row, body.text)
+    if reading["choice"] is None:
+        return {"applied": False, **reading, "decision": row}
+    decision = _stage(stages.apply_decision, store, decision_id, reading["choice"], "user_reply")
+    return {"applied": True, **reading, "decision": decision}
 
 
-@app.get("/api/learned-rules")
+@app.get("/api/learned-rules", tags=["AI"])
 def learned_rules() -> list[dict[str, Any]]:
     return _store().learned_rules()
 

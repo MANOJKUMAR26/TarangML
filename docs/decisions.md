@@ -42,8 +42,26 @@ Every call is logged in the `decisions` table with the decision type, the summar
 
 The log is put to work in two ways today.
 
-- **Fixed rules.** After three identical corrections to a *data* decision (column role, normal label) with the same fingerprint, the correction becomes a fixed rule. A column's fingerprint is its name, type, number of distinct values and whether it always increases; a normal label's fingerprint is its label set. For example, a text column `trip` with few values, corrected to `recording_id`. Decisions read from the user's sentence (recipe, task, connectivity, power, priority) never become rules, because the right answer depends on the words.
+- **Fixed rules.** After the same correction to a *data* decision in three different projects (column role, normal label) with the same fingerprint, the correction becomes a fixed rule (re-checking one dataset several times counts once). A column's fingerprint is its name, type, number of distinct values and whether it always increases; a normal label's fingerprint is its label set. For example, a text column `trip` with few values, corrected to `recording_id`. Decisions read from the user's sentence (recipe, task, connectivity, power, priority) never become rules, because the right answer depends on the words.
 - **Examples.** The most similar past corrections are added to the assistant prompt: matched by the user's words for sentence decisions, and by fingerprint for data decisions. Tuning cut-offs per type, and training a small classifier to sit behind `decide()`, can be built on the same table.
+
+## AI endpoints
+
+All are under the **AI** tag in Swagger (`/docs`). Each works with the assistant off.
+
+| Endpoint | What it is for |
+|---|---|
+| `GET /api/ai/status` | Which chooser and writer are set up, their pinned versions, whether each key is present (never the key), and whether a provider is paused after failures. |
+| `GET /api/decisions` | The decision log. |
+| `PATCH /api/decisions/{id}` | You pick an option. It is recorded and carried into the project's requirements or column roles, so the log and the project agree. |
+| `POST /api/decisions/{id}/reply` | You answer a follow-up question in your own words. Keyword rules read it first, then Jev (or the LLM when it may choose). When sure, the choice is applied with source `user_reply`; otherwise the options come back. Replies read by an assistant never become fixed rules. |
+| `POST /api/projects/{id}/datasets/issues/{code}/explain` | The LLM explains one data problem from the latest upload, using only the problem's message and the facts code computed. Cached. Any number it adds is listed in `unverified_numbers`. |
+| `POST /api/projects/{id}/ask` | A question about the project or a package. Answered by whichever writer is set (Claude API, Gemini, Claude Code), or returned as a prompt for Claude chat. Any number not in the context sent is listed in `unverified_numbers`. |
+| `GET /api/decisions/stats` | How decisions were settled and how often people overruled the pick, by decision type, by who picked, and by month, plus counts, failures and latency of the other assistant calls. |
+| `POST /api/decisions/eval` | Replays decisions people settled themselves through Jev (`target: "jev"`) or the LLM (`"llm"`) and scores its picks, including how often it is right when sure enough to decide alone. One paid call per case, at most 200. Run it before changing a pinned version. |
+| `GET /api/learned-rules` | The fixed rules learned from corrections. |
+
+Calls outside `decide()` (reply, explain, ask, eval) are logged in the `ai_calls` table with kind, provider, model, success and latency, never with the prompt or answer text.
 
 ## Finishing the Jev client
 

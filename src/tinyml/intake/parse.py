@@ -72,6 +72,29 @@ def guess_recipe(text: str, recipes: dict[str, Recipe]) -> tuple[str | None, flo
     return ranked[0][0], confidence
 
 
+def read_reply(decision_type: str, text: str, options: list[str]) -> tuple[str | None, float]:
+    """Read a user's own-words answer to a follow-up question with the same keyword rules as intake.
+    An option named outright wins; otherwise the field's keyword table is used."""
+    lowered = text.lower().strip()
+    named = [o for o in options if re.search(rf"(?<![a-z0-9]){re.escape(o.lower().replace('_', ' '))}(?![a-z0-9])",
+                                             lowered.replace("_", " "))]
+    if len(named) == 1:
+        return named[0], 0.95
+    table = {"connectivity": CONNECTIVITY_WORDS, "power": POWER_WORDS, "priority": PRIORITY_WORDS}.get(decision_type)
+    if table:
+        choice, confidence = _best(lowered, table)
+        return (choice, confidence) if choice in options else (None, 0.0)
+    if decision_type == "task":
+        anomaly, classify = _hits(lowered, ANOMALY_WORDS), _hits(lowered, CLASSIFY_WORDS)
+        if anomaly != classify:
+            choice = "anomaly" if anomaly > classify else "classification"
+            return (choice, 0.9) if choice in options else (None, 0.0)
+    if decision_type == "recipe":
+        choice, confidence = guess_recipe(lowered, load_recipes())
+        return (choice, confidence) if choice in options else (None, 0.0)
+    return None, 0.0
+
+
 def guess_budget(text: str) -> float | None:
     match = re.search(r"(?:\$|usd\s*|us\$)\s*(\d+(?:\.\d+)?)", text) or re.search(
         r"(\d+(?:\.\d+)?)\s*(?:dollars|usd|\$)", text

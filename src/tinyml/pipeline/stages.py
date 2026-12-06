@@ -78,6 +78,49 @@ def describe(store: Store, description: str, name: str | None = None, vendor: st
     return {"project": store.project(project["id"]), "questions": result.questions}
 
 
+SPEC_DECISIONS = ("recipe", "task", "connectivity", "power", "priority")
+USER_SOURCES = ("user", "user_reply")
+
+
+def apply_decision(store: Store, decision_id: int, choice: str, source: str = "user") -> dict[str, Any]:
+    """Settle a logged decision and carry the choice into the project, so the decision log and the
+    project never disagree. Only the newest decision for a field changes the project."""
+    row = store.decision(decision_id)
+    if row is None:
+        raise StageError("Decision not found")
+    if choice not in row["options"]:
+        raise StageError(f"Choice must be one of {', '.join(row['options'])}")
+    if source == "user":
+        Decider(store, row["project_id"]).record_user_choice(decision_id, choice)
+    else:
+        store.finalize_decision(decision_id, choice, source)
+    project_id, kind = row["project_id"], row["decision_type"]
+    newer = store.one("SELECT id FROM decisions WHERE project_id = ? AND decision_type = ? AND decision_key = ? "
+                      "AND id > ? LIMIT 1", (project_id, kind, row["decision_key"], decision_id)) if project_id else None
+    if project_id is None or newer is not None:
+        return store.decision(decision_id)  # type: ignore[return-value]
+    if kind in SPEC_DECISIONS:
+        if str(getattr(_spec(store, project_id), kind)) != choice:
+            update_spec(store, project_id, {kind: choice})
+    elif kind in ("column_role", "normal_label"):
+        dataset = store.latest_dataset(project_id)
+        if dataset is not None:
+            roles = dict(dataset["roles"])
+            label_map = dataset.get("label_map") or {}
+            normal = label_map.get("normal_label")
+            if kind == "column_role":
+                column = next((c for c in roles if c.strip().lower() == row["decision_key"]), None)
+                changed = column is not None and roles[column] != choice
+                if column is not None:
+                    roles[column] = choice
+            else:
+                changed = normal != choice
+                normal = choice
+            if changed:
+                update_roles(store, project_id, roles, normal, label_map.get("sample_rate_hz"))
+    return store.decision(decision_id)  # type: ignore[return-value]
+
+
 def update_spec(store: Store, project_id: str, changes: dict[str, Any]) -> ProblemSpec:
     spec = _spec(store, project_id)
     data = spec.model_dump()
@@ -86,8 +129,11 @@ def update_spec(store: Store, project_id: str, changes: dict[str, Any]) -> Probl
     decider = Decider(store, project_id)
     for decision in store.decisions(project_id):
         field = decision["decision_type"]
-        if field in changes and decision["final_source"] != "user" and changes[field] is not None:
-            decider.record_user_choice(decision["id"], str(changes[field]))
+        if field not in changes or changes[field] is None:
+            continue
+        if decision["final_source"] in USER_SOURCES and decision["final_choice"] == str(changes[field]):
+            continue
+        decider.record_user_choice(decision["id"], str(changes[field]))
     data.update({k: v for k, v in changes.items() if k in allowed})
     new = ProblemSpec(**data)
     get_recipe(new.recipe)

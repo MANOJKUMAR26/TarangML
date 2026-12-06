@@ -128,3 +128,17 @@ CREATE TABLE IF NOT EXISTS reviews (
     note          TEXT,
     created_at    TEXT NOT NULL
 );
+
+-- One row per call to an assistant outside decide() (explanations, package questions, reply reading,
+-- evaluation runs). Holds no prompt or answer text, so no data can leak through it.
+CREATE TABLE IF NOT EXISTS ai_calls (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id    TEXT,
+    kind          TEXT NOT NULL,     -- explain | qa | reply | eval
+    provider      TEXT NOT NULL,
+    model         TEXT,
+    ok            INTEGER NOT NULL,
+    error         TEXT,
+    latency_ms    INTEGER,
+    created_at    TEXT NOT NULL
+);

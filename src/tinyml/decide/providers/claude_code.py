@@ -95,7 +95,7 @@ class ClaudeCodeProvider:
         choice, confidence, follow_up = parse_reply(text, payload.options)
         return ChoiceReply(choice, confidence, self.version(), follow_up, latency, text)
 
-    def write(self, prompt: str) -> TextReply:
+    def write(self, prompt: str, task: str = "follow_up", max_tokens: int = 400) -> TextReply:
         text, latency = self._run_isolated(prompt)
         return TextReply(text.strip(), self.version(), latency)
 

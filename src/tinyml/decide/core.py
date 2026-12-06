@@ -90,6 +90,14 @@ class Decider:
     def cutoff(self, decision_type: str) -> float:
         return self.settings.assistant.cutoffs.get(decision_type, 0.7)
 
+    def choice_bar(self, decision_type: str, provider_name: str | None = None) -> float:
+        """Confidence an assistant's pick must reach to settle a decision. Only Jev's confidence is
+        calibrated; a stand-in or an LLM reports its own, so it must clear a higher bar."""
+        cutoff = self.cutoff(decision_type)
+        if (provider_name or self.jev.name) == "jev":
+            return cutoff
+        return min(0.99, cutoff + self.settings.assistant.llm_choice_margin)
+
     def decide(self, q: Question, guess: tuple[str, float] | None) -> Answer:
         cutoff = self.cutoff(q.type)
         if q.type in LEARNABLE:
@@ -111,7 +119,7 @@ class Decider:
                 reply = self.jev.choose(payload)
                 versions.append(reply.version)
                 latency += reply.latency_ms or 0
-                if reply.choice and reply.confidence >= cutoff:
+                if reply.choice and reply.confidence >= self.choice_bar(q.type):
                     ans = Answer(reply.choice, reply.confidence, self.jev.name)
                     return self._log(q, ans, versions, latency, final=True)
                 if reply.choice and reply.confidence > best.confidence:
@@ -126,7 +134,7 @@ class Decider:
                 reply = self.llm.choose(payload)
                 versions.append(reply.version)
                 latency += reply.latency_ms or 0
-                bar = min(0.99, cutoff + self.settings.assistant.llm_choice_margin)
+                bar = self.choice_bar(q.type, self.llm.name)
                 if reply.choice:
                     candidate = Answer(reply.choice, reply.confidence, self.llm.name, follow_up=reply.follow_up)
                     if reply.confidence >= bar:
@@ -183,12 +191,13 @@ class Decider:
         if row["answer"] == choice or row["decision_type"] not in LEARNABLE:
             return
         key = row.get("fingerprint") or row["decision_key"]
-        same = [
-            d for d in self.store.corrected_examples(row["decision_type"], limit=200)
+        # Count projects, not corrections: re-checking one dataset three times is one person's view, not three.
+        projects = {
+            d["project_id"] or f"decision:{d['id']}" for d in self.store.corrected_examples(row["decision_type"], limit=200)
             if (d.get("fingerprint") or d["decision_key"]) == key and d["final_choice"] == choice
-        ]
-        if len(same) >= LEARN_AFTER:
-            self.store.upsert_learned_rule(row["decision_type"], key, choice, len(same))
+        }
+        if len(projects) >= LEARN_AFTER:
+            self.store.upsert_learned_rule(row["decision_type"], key, choice, len(projects))
 
     def _similar_examples(self, q: Question, limit: int = 3) -> list[dict[str, Any]]:
         """Past corrections most like this question: by the user's words for sentence decisions,
