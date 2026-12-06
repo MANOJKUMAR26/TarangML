@@ -39,6 +39,17 @@ def read_csvs(paths: list[Path]) -> pd.DataFrame:
     return pd.concat([f.reindex(columns=columns) for f in frames], ignore_index=True)
 
 
+def datetime_seconds(parsed: pd.Series) -> np.ndarray:
+    """Seconds since the epoch for parsed date-times, NaN where a time could not be read.
+
+    Never divide the raw int64 by a fixed 1e9: pandas 2 stores nanoseconds but pandas 3 parses text to
+    microseconds, which made 1000 Hz data read as 1,000,000 Hz."""
+    ns = parsed.dt.as_unit("ns")
+    seconds = ns.astype("int64").to_numpy(dtype=np.float64) / 1e9
+    seconds[ns.isna().to_numpy()] = np.nan
+    return seconds
+
+
 def _is_datetime_text(series: pd.Series) -> bool:
     sample = series.dropna().astype(str).head(20)
     if sample.empty or sample.str.fullmatch(r"-?\d+(\.\d+)?").all():
@@ -79,7 +90,7 @@ def summarize_column(name: str, series: pd.Series, groups: np.ndarray | None = N
     if _is_datetime_text(series):
         parsed = pd.to_datetime(present.astype(str), errors="coerce", format="mixed")
         parsed = parsed.dropna()
-        seconds = parsed.astype("int64").to_numpy() / 1e9
+        seconds = datetime_seconds(parsed)
         present_groups = groups[parsed.index.to_numpy()] if groups is not None else None
         diffs = _within_group_diffs(seconds, present_groups)
         return ColumnSummary(

@@ -15,7 +15,7 @@ import pandas as pd
 from scipy.signal import resample_poly
 
 from tinyml.contracts import DataIssue
-from tinyml.data.ingest import SOURCE_COLUMN
+from tinyml.data.ingest import SOURCE_COLUMN, datetime_seconds
 from tinyml.decide import Decider, Question
 from tinyml.recipes import Recipe
 
@@ -91,7 +91,7 @@ class _Issues:
 def _to_seconds(series: pd.Series, name: str, issues: _Issues) -> np.ndarray:
     if not pd.api.types.is_numeric_dtype(series):
         parsed = pd.to_datetime(series.astype(str), errors="coerce", format="mixed")
-        return parsed.astype("int64").to_numpy() / 1e9
+        return datetime_seconds(parsed)
     values = series.to_numpy(dtype=np.float64)
     low = name.lower()
     if "ms" in low or "milli" in low:

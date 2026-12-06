@@ -62,6 +62,21 @@ def test_gap_splits_segments_and_ms_time_is_converted():
     assert any(i.code == "gaps" for i in data.issues)
 
 
+def test_iso_datetime_time_gives_the_real_rate_and_duration():
+    # pandas 3 parses text to microseconds; a fixed / 1e9 read 100 Hz as 100,000 Hz and 60 s as 0.06 s.
+    df = _frame()
+    start = pd.Timestamp("2026-11-02T08:00:00")
+    df["time"] = [(start + pd.Timedelta(seconds=s)).isoformat(timespec="milliseconds") for s in df["time"]]
+    summary = summarize(df, ["f.csv"], "")
+    time_col = next(c for c in summary.columns if c.name == "time")
+    assert time_col.dtype == "datetime" and abs(time_col.step - 0.01) < 1e-9
+    roles = {"time": "time", "acc_x": "sensor_axis", "acc_y": "sensor_axis", "label": "label"}
+    data = prepare(df, roles, get_recipe("pump_health"), "anomaly", normal_label="normal")
+    assert data.rate == 100.0
+    assert data.stats["duration_s"] == 60.0
+    assert "not_enough_normal" not in {i.code for i in data.issues}
+
+
 def test_not_enough_data_blocks_with_a_number():
     df = _frame(n=600)
     roles = {"time": "time", "acc_x": "sensor_axis", "acc_y": "sensor_axis", "label": "label"}
